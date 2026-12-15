@@ -215,7 +215,7 @@ def main():
             else:
                 results.append(r)
             if n % 25 == 0:
-                print(f"  {n}/{len(universe)}")
+                print(f"  {n}/{len(universe)}  {sources.STATS}", flush=True)
     results.sort(key=lambda r: r["info"]["ticker"])
     built_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
 
@@ -247,10 +247,10 @@ def main():
 
     # build report (coverage per metric) for checks
     cov = {k: sum(1 for r in results if r["metrics"].get(k) is not None) for k in METRIC_KEYS}
-    report = dict(built=built_at, companies=len(results), errors=errors, coverage=cov,
+    report = dict(built=built_at, companies=len(results), errors=errors, coverage=cov, downloads=sources.STATS,
                   flagged={r["info"]["ticker"]: r["flags"] for r in results if r["flags"]})
     (out / "report.json").write_text(json.dumps(report, indent=1))
-    print(f"Done: {len(results)} companies, {len(errors)} errors")
+    print(f"Done: {len(results)} companies, {len(errors)} errors. Downloads: {sources.STATS}")
     for e in errors[:20]:
         print("  error:", e)
 

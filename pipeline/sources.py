@@ -41,7 +41,7 @@ class RateLimiter:
         time.sleep(max(0.0, t - time.monotonic()))
 
 
-def _get(session, url, limiter, tries=5, **kw):
+def _get(session, url, limiter, tries=5, fail_fast_429=False, **kw):
     for i in range(tries):
         limiter.wait()
         try:
@@ -51,10 +51,17 @@ def _get(session, url, limiter, tries=5, **kw):
             continue
         if r.status_code == 200:
             return r
-        if r.status_code == 404:
+        if r.status_code in (401, 403, 404):
+            return None          # not temporary: do not retry
+        if r.status_code == 429 and fail_fast_429:
             return None
         time.sleep(2 ** i + (5 if r.status_code == 429 else 0))
     return None
+
+
+STATS = {"sec_ok": 0, "sec_fail": 0, "px_yahoo": 0, "px_proxy": 0, "px_fail": 0}
+_yahoo_strikes = {"n": 0}   # consecutive direct-Yahoo failures
+YAHOO_MAX_STRIKES = 12      # after this many in a row, stop calling Yahoo directly
 
 
 # ---------------------------------------------------------------- universe
@@ -134,6 +141,10 @@ def companyfacts(cik: int, max_age_hours: float = 20) -> dict | None:
             return json.load(f)
     url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
     r = _get(_sec(), url, _sec_limiter)
+    STATS["sec_ok" if r is not None else "sec_fail"] += 1
+    if STATS["sec_ok"] == 0 and STATS["sec_fail"] >= 10:
+        raise SystemExit("SEC refused the first 10 requests. Check the SEC_USER_AGENT secret "
+                         "(format: 'AppName name@example.com').")
     if r is None:
         if path.exists():  # keep the old copy if the fetch fails
             with gzip.open(path, "rt") as f:
@@ -163,16 +174,29 @@ def chart(ticker: str, max_age_hours: float = 6) -> dict | None:
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
         return json.loads(path.read_text())
     raw = None
-    for host in ("query1", "query2"):
-        url = (f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}"
-               "?range=max&interval=1mo&events=div%7Csplit&includeAdjustedClose=true")
-        r = _get(_yh_session, url, _yh_limiter, tries=3)
-        if r is not None:
-            raw = r.json()
-            break
+    if _yahoo_strikes["n"] < YAHOO_MAX_STRIKES:
+        for host in ("query1", "query2"):
+            url = (f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}"
+                   "?range=max&interval=1mo&events=div%7Csplit&includeAdjustedClose=true")
+            r = _get(_yh_session, url, _yh_limiter, tries=2, fail_fast_429=True)
+            if r is not None:
+                raw = r.json()
+                break
+        if raw is None:
+            _yahoo_strikes["n"] += 1
+            if _yahoo_strikes["n"] == YAHOO_MAX_STRIKES:
+                print(f"warning: Yahoo refused {YAHOO_MAX_STRIKES} requests in a row; "
+                      "using PRICE_PROXY_URL only" if os.environ.get("PRICE_PROXY_URL") else
+                      "warning: Yahoo is refusing requests and PRICE_PROXY_URL is not set; no prices")
+        else:
+            _yahoo_strikes["n"] = 0
+            STATS["px_yahoo"] += 1
     if raw is None:
         raw = _proxy_chart(sym)
+        if raw is not None:
+            STATS["px_proxy"] += 1
     if raw is None:
+        STATS["px_fail"] += 1
         return json.loads(path.read_text()) if path.exists() else None
     out = parse_chart(raw)
     if out:
@@ -205,14 +229,15 @@ def parse_chart(raw: dict) -> dict | None:
     q = (res.get("indicators", {}).get("quote") or [{}])[0]
     adj = (res.get("indicators", {}).get("adjclose") or [{}])[0].get("adjclose") or []
     closes = q.get("close") or []
-    months = []
+    by_month = {}   # works for daily, weekly or monthly bars: keep the last bar of each month
     for i, t in enumerate(ts):
         c = closes[i] if i < len(closes) else None
         if c is None:
             continue
         a = adj[i] if i < len(adj) and adj[i] is not None else c
         d = datetime.fromtimestamp(t, tz=timezone.utc).date()
-        months.append([d.strftime("%Y-%m"), round(c, 4), round(a, 4)])
+        by_month[d.strftime("%Y-%m")] = [d.strftime("%Y-%m"), round(c, 4), round(a, 4)]
+    months = [by_month[k] for k in sorted(by_month)]
     ev = res.get("events", {}) or {}
     divs = sorted(
         [datetime.fromtimestamp(int(k), tz=timezone.utc).date().isoformat(), float(v["amount"])]
