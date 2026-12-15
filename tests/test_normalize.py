@@ -109,6 +109,14 @@ def test():
     # special dividend is skipped in the rate
     d = Dividends([["2025-01-10", 1], ["2025-04-10", 1], ["2025-07-10", 1], ["2025-08-01", 5], ["2025-10-10", 1]])
     assert len(d.reg) == 4
+    # split detection from restated share counts (NVDA-style 10-for-1)
+    from normalize import detect_splits
+    rows = [dict(start="2023-01-30", end="2023-04-30", val=2.49e9, form="10-Q", filed="2023-05-26", accn="a"),
+            dict(start="2023-01-30", end="2023-04-30", val=24.9e9, form="10-Q", filed="2024-05-29", accn="b"),
+            dict(start="2022-01-31", end="2023-01-29", val=2.507e9, form="10-K", filed="2023-02-24", accn="c"),
+            dict(start="2022-01-31", end="2023-01-29", val=25.07e9, form="10-K", filed="2025-02-26", accn="d")]
+    ev = detect_splits({"us-gaap": {"WeightedAverageNumberOfDilutedSharesOutstanding": {"units": {"shares": rows}}}})
+    assert ev == [(date(2024, 5, 29), 10.0)], ev
     print("all checks passed")
     print({k: round(v, 4) if isinstance(v, float) else v for k, v in m.items() if v is not None})
 

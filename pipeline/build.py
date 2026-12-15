@@ -95,7 +95,7 @@ def company_json(r):
                  items={k: rnd(v) for k, v in norm["ttm"]["items"].items() if k in keep}),
         history={k: [rnd(x) for x in v] for k, v in r["history"].items()},
         dividends=[d for d in px.get("dividends", []) if d[0] >= cutoff_div],
-        splits=px.get("splits", []),
+        splits=px.get("splits") or norm.get("splits", []),
         prices=[[m[0], m[1]] for m in px.get("months", []) if m[0] >= cutoff_px],
         shares_out=rnd(norm.get("shares_out")), shares_out_date=norm.get("shares_out_date"),
         sources=norm["sources"], filings=filings, flags=r["flags"],

@@ -129,6 +129,56 @@ class Series:
         return None
 
 
+CLEAN_RATIOS = (1.5, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 100)
+
+
+def _clean_ratio(r):
+    for c in CLEAN_RATIOS:
+        if abs(r / c - 1) < 0.015:
+            return float(c)
+        if abs(r * c - 1) < 0.015:
+            return 1.0 / c
+    return None
+
+
+def detect_splits(facts):
+    """Find stock splits inside the SEC data: a later filing restates the share count
+    of an earlier period by a clean ratio (2, 3, 4, 10, ...). Returns [(date, ratio)],
+    where `date` is the first filing that shows split-adjusted numbers."""
+    found = []
+    for tag in ("WeightedAverageNumberOfDilutedSharesOutstanding",
+                "WeightedAverageNumberOfSharesOutstandingBasic"):
+        rows = facts.get("us-gaap", {}).get(tag, {}).get("units", {}).get("shares", [])
+        by = defaultdict(list)
+        for r in rows:
+            if r.get("form") not in FORMS_OK or not r.get("start"):
+                continue
+            by[(r["start"], r["end"])].append((D(r["filed"]), float(r["val"])))
+        for vals in by.values():
+            vals.sort()
+            for (f0, v0), (f1, v1) in zip(vals, vals[1:]):
+                if v0 > 0 and v1 > 0 and f1 > f0:
+                    ratio = _clean_ratio(v1 / v0)
+                    if ratio:
+                        found.append((f1, ratio))
+    found.sort()
+    events = []
+    for f, r in found:
+        if any(r == er and abs((f - ef).days) < 400 for ef, er in events):
+            continue
+        events.append((f, r))
+    return events
+
+
+def _merge_splits(sec, yahoo):
+    """SEC-detected splits first; add a Yahoo split only if SEC has no match near it."""
+    out = list(sec)
+    for d, r in yahoo:
+        if not any(abs(r - er) / r < 0.02 and abs((d - ed).days) < 400 for ed, er in sec):
+            out.append((d, r))
+    return sorted(out)
+
+
 def _report_periods(facts):
     """Find the period end of each 10-K and 10-Q filing, and the company's
     own fiscal-year label for each 10-K."""
@@ -187,7 +237,7 @@ def _dei_shares(facts, splits):
 def normalize(cf: dict, splits=(), sector: str = "") -> dict:
     facts = cf.get("facts", {})
     flags = []
-    splits = sorted(splits)
+    splits = _merge_splits(detect_splits(facts), sorted(splits))
 
     # Build Series for every tag of every item
     series = {}
@@ -203,8 +253,10 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
     fy_ends_map, q_ends_map = _report_periods(facts)
     fy_ends = sorted(fy_ends_map)
     all_ends = sorted(set(fy_ends) | set(q_ends_map))
+    if not all_ends:
+        return dict(error="no 10-K or 10-Q data found")
     if not fy_ends:
-        return dict(error="no 10-K annual data found")
+        flags.append("No annual report (10-K) yet; figures come from quarterly reports")
 
     def pick(item, fn):
         """Apply fn(series) across the item's tags; return (value, tag)."""
@@ -332,6 +384,7 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
         shares_out=so, shares_out_date=so_date.isoformat() if so_date else None,
         sources=sources,
         filings=filings[-24:],
+        splits=[[d.isoformat(), r] for d, r in splits],
         flags=flags,
     )
 
@@ -369,7 +422,7 @@ def _derive(v: dict, sector: str):
     if lt is None and g("ltd_total") is not None:
         lt = g("ltd_total") - (g("ltd_current") or 0)
     if cur is None and lt is None:
-        v["total_debt"] = 0.0 if g("total_assets") is not None else None
+        v["total_debt"] = None   # no debt tag found: unknown (not zero)
     else:
         v["total_debt"] = (cur or 0) + (lt or 0)
     if v["total_debt"] is not None and g("cash") is not None:

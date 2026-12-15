@@ -59,6 +59,9 @@ jobs:
           cp -r site/data/. /tmp/rep/
           rm -f /tmp/rep/sift.db
           cp pipeline/sp500_constituents.csv /tmp/rep/
+          mkdir -p /tmp/rep/raw
+          cp -r .cache/sec2 /tmp/rep/raw/ 2>/dev/null || true
+          (cd .cache && tar -czf /tmp/rep/raw/inventory.tar.gz inv 2>/dev/null) || true
           cd /tmp/rep
           git init -q -b report
           git add .

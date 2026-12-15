@@ -17,7 +17,7 @@ from pathlib import Path
 
 import requests
 
-from config import ITEMS, DEI_SHARES
+from config import ITEMS, DEI_SHARES, FORMS_OK
 
 CACHE = Path(os.environ.get("SIFT_CACHE", Path(__file__).resolve().parent.parent / ".cache"))
 CACHE.mkdir(parents=True, exist_ok=True)
@@ -120,21 +120,58 @@ def _sec():
 
 
 WANTED = {t for spec in ITEMS.values() for t in spec["tags"]}
+# Also keep tags whose names contain these words (to find better tags for new companies)
+KEEP_WORDS = ("Debt", "Borrowing", "NotesPayable", "Revenue", "SalesRevenue", "EarningsPerShare",
+              "WeightedAverage", "SharesOutstanding", "Dividend", "InterestExpense", "Depreciation",
+              "OperatingIncome", "PaymentsToAcquire", "NetIncomeLoss", "ProfitLoss", "CommercialPaper")
 
 
 def _prune(cf: dict) -> dict:
-    """Keep only the tags the pipeline uses (cuts size by ~90%)."""
-    keep = {"cik": cf.get("cik"), "entityName": cf.get("entityName"), "facts": {}}
+    """Keep the tags the pipeline uses, plus related tags, from 10-K/10-Q filings since 2017."""
+    keep = {"cik": cf.get("cik"), "entityName": cf.get("entityName"), "facts": {"us-gaap": {}}}
     usg = cf.get("facts", {}).get("us-gaap", {})
-    keep["facts"]["us-gaap"] = {t: {"units": usg[t]["units"]} for t in WANTED if t in usg}
+    for t, body in usg.items():
+        if t in WANTED or any(w in t for w in KEEP_WORDS):
+            units = {}
+            for u, rows in body.get("units", {}).items():
+                rr = [r for r in rows if r.get("end", "") >= "2017" and r.get("form", "") in FORMS_OK]
+                if rr:
+                    units[u] = rr
+            if units:
+                keep["facts"]["us-gaap"][t] = {"units": units}
     dei = cf.get("facts", {}).get("dei", {})
     if DEI_SHARES in dei:
         keep["facts"]["dei"] = {DEI_SHARES: {"units": dei[DEI_SHARES]["units"]}}
     return keep
 
 
+def _inventory(cf: dict) -> dict:
+    """Every tag, with its fact count and latest value (for choosing tags)."""
+    inv = {}
+    for tax in ("us-gaap", "dei"):
+        for t, body in cf.get("facts", {}).get(tax, {}).items():
+            for u, rows in body.get("units", {}).items():
+                rows = [r for r in rows if r.get("form", "") in FORMS_OK]
+                if not rows:
+                    continue
+                last = max(rows, key=lambda r: (r["end"], r["filed"]))
+                inv[f"{tax}:{t}|{u}"] = [len(rows), last.get("start"), last["end"], last["val"], last["form"]]
+    return inv
+
+
+_cik_locks: dict = {}
+_cik_locks_guard = threading.Lock()
+
+
 def companyfacts(cik: int, max_age_hours: float = 20) -> dict | None:
-    path = CACHE / "sec" / f"CIK{cik:010d}.json.gz"
+    with _cik_locks_guard:
+        lock = _cik_locks.setdefault(cik, threading.Lock())
+    with lock:  # two tickers can share one CIK (GOOGL, GOOG)
+        return _companyfacts(cik, max_age_hours)
+
+
+def _companyfacts(cik: int, max_age_hours: float) -> dict | None:
+    path = CACHE / "sec2" / f"CIK{cik:010d}.json.gz"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
         with gzip.open(path, "rt") as f:
@@ -150,9 +187,13 @@ def companyfacts(cik: int, max_age_hours: float = 20) -> dict | None:
             with gzip.open(path, "rt") as f:
                 return json.load(f)
         return None
-    cf = _prune(r.json())
+    full = r.json()
+    cf = _prune(full)
     with gzip.open(path, "wt") as f:
         json.dump(cf, f)
+    inv_path = CACHE / "inv" / f"CIK{cik:010d}.json"
+    inv_path.parent.mkdir(parents=True, exist_ok=True)
+    inv_path.write_text(json.dumps(_inventory(full), separators=(",", ":")))
     return cf
 
 
