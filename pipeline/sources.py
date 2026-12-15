@@ -22,6 +22,7 @@ from config import ITEMS, DEI_SHARES
 CACHE = Path(os.environ.get("SIFT_CACHE", Path(__file__).resolve().parent.parent / ".cache"))
 CACHE.mkdir(parents=True, exist_ok=True)
 
+APP_UA = "Sift-Screener/1.0 (https://github.com/mach1rcode/Sift)"
 BROWSER_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
 
@@ -65,7 +66,7 @@ def sp500() -> list[dict]:
     """Current S&P 500 list from Wikipedia. Falls back to the saved snapshot."""
     import pandas as pd
     try:
-        html = requests.get(WIKI, headers={"User-Agent": BROWSER_UA}, timeout=60).text
+        html = requests.get(WIKI, headers={"User-Agent": APP_UA}, timeout=60).text
         df = pd.read_html(io.StringIO(html), attrs={"id": "constituents"})[0]
         rows = []
         for _, r in df.iterrows():
