@@ -61,8 +61,11 @@ jobs:
           cp pipeline/sp500_constituents.csv /tmp/rep/
           mkdir -p /tmp/rep/raw
           for d in .cache/sec-* .cache/xbrl-*; do [ -d "$d" ] && cp -r "$d" /tmp/rep/raw/; done
-          rm -rf .cache/sec2 .cache/sec .cache/xbrl
-          ls -d .cache/sec-* | sort | head -n -1 | xargs -r rm -rf
+          # drop caches made with an older tag map
+          KEEP=$(cd pipeline && python -c "import sources; print(sources.TAGSET)")
+          for d in .cache/sec2 .cache/sec .cache/xbrl .cache/sec-* .cache/xbrl-*; do
+            case "$d" in *"$KEEP") ;; *) rm -rf "$d" ;; esac
+          done
           (cd .cache && tar -czf /tmp/rep/raw/inventory.tar.gz inv 2>/dev/null) || true
           cd /tmp/rep
           git init -q -b report
