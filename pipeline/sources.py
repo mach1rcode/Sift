@@ -1,0 +1,238 @@
+"""Data fetchers: S&P 500 list, SEC companyfacts, Yahoo Finance prices.
+
+SEC asks every client to send a User-Agent with a contact email and to stay
+under 10 requests per second. Set SEC_USER_AGENT (for example
+"Sift Screener you@example.com") as a GitHub Actions secret.
+"""
+from __future__ import annotations
+
+import gzip
+import io
+import json
+import os
+import threading
+import time
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import requests
+
+from config import ITEMS, DEI_SHARES
+
+CACHE = Path(os.environ.get("SIFT_CACHE", Path(__file__).resolve().parent.parent / ".cache"))
+CACHE.mkdir(parents=True, exist_ok=True)
+
+BROWSER_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
+
+
+class RateLimiter:
+    def __init__(self, per_second: float):
+        self.gap = 1.0 / per_second
+        self.lock = threading.Lock()
+        self.next = 0.0
+
+    def wait(self):
+        with self.lock:
+            now = time.monotonic()
+            t = max(now, self.next)
+            self.next = t + self.gap
+        time.sleep(max(0.0, t - time.monotonic()))
+
+
+def _get(session, url, limiter, tries=5, **kw):
+    for i in range(tries):
+        limiter.wait()
+        try:
+            r = session.get(url, timeout=60, **kw)
+        except requests.RequestException:
+            time.sleep(2 ** i)
+            continue
+        if r.status_code == 200:
+            return r
+        if r.status_code == 404:
+            return None
+        time.sleep(2 ** i + (5 if r.status_code == 429 else 0))
+    return None
+
+
+# ---------------------------------------------------------------- universe
+WIKI = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
+SNAPSHOT = Path(__file__).resolve().parent / "sp500_constituents.csv"
+
+
+def sp500() -> list[dict]:
+    """Current S&P 500 list from Wikipedia. Falls back to the saved snapshot."""
+    import pandas as pd
+    try:
+        html = requests.get(WIKI, headers={"User-Agent": BROWSER_UA}, timeout=60).text
+        df = pd.read_html(io.StringIO(html), attrs={"id": "constituents"})[0]
+        rows = []
+        for _, r in df.iterrows():
+            rows.append(dict(
+                ticker=str(r["Symbol"]).strip(),
+                name=str(r["Security"]).strip(),
+                sector=str(r["GICS Sector"]).strip(),
+                industry=str(r["GICS Sub-Industry"]).strip(),
+                hq=str(r.get("Headquarters Location", "")).strip(),
+                added=str(r.get("Date added", "")).strip(),
+                cik=int(r["CIK"]),
+                founded=str(r.get("Founded", "")).strip(),
+            ))
+        if len(rows) >= 490:
+            pd.DataFrame(rows).to_csv(SNAPSHOT, index=False)
+            return rows
+        print(f"warning: Wikipedia list has {len(rows)} rows; using snapshot")
+    except Exception as e:  # noqa: BLE001
+        print(f"warning: Wikipedia fetch failed ({e}); using snapshot")
+    import pandas as pd
+    if not SNAPSHOT.exists():
+        raise SystemExit("Cannot get the S&P 500 list: Wikipedia failed and no saved snapshot exists.")
+    df = pd.read_csv(SNAPSHOT, dtype=str).fillna("")
+    out = df.to_dict("records")
+    for r in out:
+        r["cik"] = int(r["cik"])
+    return out
+
+
+# ---------------------------------------------------------------- SEC
+_sec_limiter = RateLimiter(8)
+_sec_session = None
+
+
+def _sec():
+    global _sec_session
+    if _sec_session is None:
+        ua = os.environ.get("SEC_USER_AGENT", "").strip()
+        if "@" not in ua:
+            raise SystemExit("Set SEC_USER_AGENT to 'AppName contact@email' (SEC requires a contact).")
+        _sec_session = requests.Session()
+        _sec_session.headers.update({"User-Agent": ua, "Accept-Encoding": "gzip, deflate"})
+    return _sec_session
+
+
+WANTED = {t for spec in ITEMS.values() for t in spec["tags"]}
+
+
+def _prune(cf: dict) -> dict:
+    """Keep only the tags the pipeline uses (cuts size by ~90%)."""
+    keep = {"cik": cf.get("cik"), "entityName": cf.get("entityName"), "facts": {}}
+    usg = cf.get("facts", {}).get("us-gaap", {})
+    keep["facts"]["us-gaap"] = {t: {"units": usg[t]["units"]} for t in WANTED if t in usg}
+    dei = cf.get("facts", {}).get("dei", {})
+    if DEI_SHARES in dei:
+        keep["facts"]["dei"] = {DEI_SHARES: {"units": dei[DEI_SHARES]["units"]}}
+    return keep
+
+
+def companyfacts(cik: int, max_age_hours: float = 20) -> dict | None:
+    path = CACHE / "sec" / f"CIK{cik:010d}.json.gz"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
+        with gzip.open(path, "rt") as f:
+            return json.load(f)
+    url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
+    r = _get(_sec(), url, _sec_limiter)
+    if r is None:
+        if path.exists():  # keep the old copy if the fetch fails
+            with gzip.open(path, "rt") as f:
+                return json.load(f)
+        return None
+    cf = _prune(r.json())
+    with gzip.open(path, "wt") as f:
+        json.dump(cf, f)
+    return cf
+
+
+# ---------------------------------------------------------------- prices
+_yh_limiter = RateLimiter(3)
+_yh_session = requests.Session()
+_yh_session.headers.update({"User-Agent": BROWSER_UA})
+
+
+def yahoo_symbol(ticker: str) -> str:
+    return ticker.replace(".", "-")
+
+
+def chart(ticker: str, max_age_hours: float = 6) -> dict | None:
+    """Monthly price history (max range), dividends and splits, latest price."""
+    sym = yahoo_symbol(ticker)
+    path = CACHE / "yahoo" / f"{sym}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
+        return json.loads(path.read_text())
+    raw = None
+    for host in ("query1", "query2"):
+        url = (f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}"
+               "?range=max&interval=1mo&events=div%7Csplit&includeAdjustedClose=true")
+        r = _get(_yh_session, url, _yh_limiter, tries=3)
+        if r is not None:
+            raw = r.json()
+            break
+    if raw is None:
+        raw = _proxy_chart(sym)
+    if raw is None:
+        return json.loads(path.read_text()) if path.exists() else None
+    out = parse_chart(raw)
+    if out:
+        path.write_text(json.dumps(out))
+    return out
+
+
+def _proxy_chart(sym: str) -> dict | None:
+    """Fallback: the PDG Cloudflare Worker (set PRICE_PROXY_URL). It returns
+    {"quote": ..., "dividends": <Yahoo chart JSON>}."""
+    base = os.environ.get("PRICE_PROXY_URL", "").strip().rstrip("/")
+    if not base:
+        return None
+    r = _get(_yh_session, f"{base}/?symbol={sym}", _yh_limiter, tries=2)
+    if r is None:
+        return None
+    try:
+        return r.json().get("dividends")
+    except ValueError:
+        return None
+
+
+def parse_chart(raw: dict) -> dict | None:
+    try:
+        res = raw["chart"]["result"][0]
+    except (KeyError, IndexError, TypeError):
+        return None
+    meta = res.get("meta", {})
+    ts = res.get("timestamp") or []
+    q = (res.get("indicators", {}).get("quote") or [{}])[0]
+    adj = (res.get("indicators", {}).get("adjclose") or [{}])[0].get("adjclose") or []
+    closes = q.get("close") or []
+    months = []
+    for i, t in enumerate(ts):
+        c = closes[i] if i < len(closes) else None
+        if c is None:
+            continue
+        a = adj[i] if i < len(adj) and adj[i] is not None else c
+        d = datetime.fromtimestamp(t, tz=timezone.utc).date()
+        months.append([d.strftime("%Y-%m"), round(c, 4), round(a, 4)])
+    ev = res.get("events", {}) or {}
+    divs = sorted(
+        [datetime.fromtimestamp(int(k), tz=timezone.utc).date().isoformat(), float(v["amount"])]
+        for k, v in (ev.get("dividends") or {}).items())
+    splits = sorted(
+        [datetime.fromtimestamp(int(k), tz=timezone.utc).date().isoformat(),
+         float(v["numerator"]) / float(v["denominator"])]
+        for k, v in (ev.get("splits") or {}).items() if float(v.get("denominator") or 0))
+    price = meta.get("regularMarketPrice")
+    pt = meta.get("regularMarketTime")
+    return dict(
+        price=price,
+        price_time=datetime.fromtimestamp(pt, tz=timezone.utc).isoformat() if pt else None,
+        currency=meta.get("currency"),
+        high52=meta.get("fiftyTwoWeekHigh"),
+        low52=meta.get("fiftyTwoWeekLow"),
+        months=months,
+        dividends=divs,
+        splits=splits,
+    )
+
+
+def today() -> date:
+    return datetime.now(timezone.utc).date()

@@ -1,0 +1,4 @@
+{
+  "_note": "Per-ticker fixes. share_class_ratio: the filing reports EPS and share counts per Class A share; divide EPS by this ratio to get per-share values for the listed class.",
+  "BRK.B": {"share_class_ratio": 1500}
+}
