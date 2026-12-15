@@ -160,6 +160,10 @@ def _inventory(cf: dict) -> dict:
     return inv
 
 
+# Cache folders change when the kept tags change, so new tags are downloaded at once
+import hashlib  # noqa: E402
+TAGSET = hashlib.sha1(("|".join(sorted(WANTED)) + "|" + "|".join(KEEP_WORDS)).encode()).hexdigest()[:8]
+
 _cik_locks: dict = {}
 _cik_locks_guard = threading.Lock()
 
@@ -172,7 +176,7 @@ def companyfacts(cik: int, max_age_hours: float = 20) -> dict | None:
 
 
 def _companyfacts(cik: int, max_age_hours: float) -> dict | None:
-    path = CACHE / "sec2" / f"CIK{cik:010d}.json.gz"
+    path = CACHE / f"sec-{TAGSET}" / f"CIK{cik:010d}.json.gz"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
         with gzip.open(path, "rt") as f:
@@ -216,7 +220,7 @@ def recent_filings(cik: int) -> list[dict]:
 
 def instance_facts(cik: int, f: dict) -> dict | None:
     """Facts from one filing's XBRL instance, in the same shape as companyfacts."""
-    path = CACHE / "xbrl" / f"{f['accn']}.json.gz"
+    path = CACHE / f"xbrl-{TAGSET}" / f"{f['accn']}.json.gz"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         with gzip.open(path, "rt") as fh:
