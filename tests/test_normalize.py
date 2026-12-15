@@ -114,9 +114,11 @@ def test():
     rows = [dict(start="2023-01-30", end="2023-04-30", val=2.49e9, form="10-Q", filed="2023-05-26", accn="a"),
             dict(start="2023-01-30", end="2023-04-30", val=24.9e9, form="10-Q", filed="2024-05-29", accn="b"),
             dict(start="2022-01-31", end="2023-01-29", val=2.507e9, form="10-K", filed="2023-02-24", accn="c"),
-            dict(start="2022-01-31", end="2023-01-29", val=25.07e9, form="10-K", filed="2025-02-26", accn="d")]
+            dict(start="2022-01-31", end="2023-01-29", val=25.07e9, form="10-K", filed="2025-02-26", accn="d"),
+            dict(start="2023-04-30", end="2023-07-30", val=2.47e9, form="10-Q", filed="2023-08-25", accn="e"),
+            dict(start="2023-04-30", end="2023-07-30", val=24.7e9, form="10-Q", filed="2024-08-28", accn="f")]
     ev = detect_splits({"us-gaap": {"WeightedAverageNumberOfDilutedSharesOutstanding": {"units": {"shares": rows}}}})
-    assert ev == [(date(2024, 5, 29), 10.0)], ev
+    assert ev == [(date(2024, 5, 29), 10.0)], ev  # two periods restated -> confirmed
     print("all checks passed")
     print({k: round(v, 4) if isinstance(v, float) else v for k, v in m.items() if v is not None})
 

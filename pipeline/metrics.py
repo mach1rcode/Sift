@@ -287,6 +287,8 @@ def compute(info: dict, norm: dict, px: dict | None, today: date, overrides: dic
     # ---- profitability
     rev = t.get("revenue")
     out["gross_margin"] = pos_div(t.get("gross_profit"), rev)
+    if out["gross_margin"] is not None and (out["gross_margin"] > 0.97 or info.get("sector") in ("Utilities", "Real Estate")):
+        out["gross_margin"] = None  # cost lines for utilities and REITs are partial
     out["op_margin"] = pos_div(t.get("operating_income"), rev)
     if out["op_margin"] is None and not fin and t.get("operating_income") is None:
         out["op_margin"] = pos_div(t.get("ebit"), rev)  # no operating-income line: use EBIT

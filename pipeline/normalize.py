@@ -18,7 +18,7 @@ from config import (ITEMS, DEI_SHARES, FORMS_OK, PER_SHARE_ITEMS, SHARE_COUNT_IT
                     ANNUAL_YEARS, QUARTERS)
 
 # Flows that may be missing from 10-Qs; when no TTM value exists, use the last fiscal year
-ANNUAL_FALLBACK = {"dna", "sbc", "interest_expense"}
+ANNUAL_FALLBACK = {"dna", "sbc", "interest_expense", "interest_paid"}
 
 D = date.fromisoformat
 TOL = 3  # days of tolerance when two dates must match
@@ -26,6 +26,27 @@ TOL = 3  # days of tolerance when two dates must match
 
 def _close(a: date, b: date, tol: int = TOL) -> bool:
     return abs((a - b).days) <= tol
+
+
+# Items checked for filer scale errors (a value tagged in thousands or millions by mistake)
+SCALE_CHECK = SHARE_COUNT_ITEMS | {"revenue", "total_assets", "current_assets", "current_liabilities",
+                                   "total_liabilities", "equity", "cfo", "cash"}
+
+
+def _fix_scale(best: dict) -> dict:
+    vals = sorted(abs(v) for v, _ in best.values() if v)
+    if len(vals) < 3:
+        return best
+    med = vals[len(vals) // 2]
+    out = {}
+    for k, (v, f) in best.items():
+        if v and abs(v) / med < 2e-3:
+            for factor in (1e3, 1e6):
+                if 0.33 < abs(v) * factor / med < 3:
+                    v = v * factor
+                    break
+        out[k] = (v, f)
+    return out
 
 
 def split_factor(filed: date, splits) -> float:
@@ -57,6 +78,8 @@ class Series:
             key = (start, end)
             if key not in best or filed > best[key][1]:
                 best[key] = (float(r["val"]), filed)
+        if item in SCALE_CHECK and best:
+            best = _fix_scale(best)
         self.by_end = defaultdict(list)          # end -> [(start, val)]
         for (start, end), (val, filed) in best.items():
             if item in PER_SHARE_ITEMS:
@@ -172,28 +195,60 @@ def detect_splits(facts):
     of an earlier period by a clean ratio (2, 3, 4, 10, ...). Returns [(date, ratio)],
     where `date` is the first filing that shows split-adjusted numbers."""
     found = []
-    for tag in ("WeightedAverageNumberOfDilutedSharesOutstanding",
-                "WeightedAverageNumberOfSharesOutstandingBasic"):
-        rows = facts.get("us-gaap", {}).get(tag, {}).get("units", {}).get("shares", [])
+    sources_ = [("WeightedAverageNumberOfDilutedSharesOutstanding", "shares", False),
+                ("WeightedAverageNumberOfSharesOutstandingBasic", "shares", False),
+                ("EarningsPerShareDiluted", "USD/shares", True),     # EPS moves the other way
+                ("EarningsPerShareBasic", "USD/shares", True)]
+    for tag, unit, inverse in sources_:
+        rows = facts.get("us-gaap", {}).get(tag, {}).get("units", {}).get(unit, [])
         by = defaultdict(list)
         for r in rows:
             if r.get("form") not in FORMS_OK or not r.get("start"):
                 continue
-            by[(r["start"], r["end"])].append((D(r["filed"]), float(r["val"])))
+            val = float(r["val"])
+            if inverse:
+                if abs(val) < 0.5:      # small EPS values are too rounded to compare
+                    continue
+                val = 1.0 / val
+            by[(r["start"], r["end"])].append((D(r["filed"]), val))
         for vals in by.values():
             vals.sort()
-            for (f0, v0), (f1, v1) in zip(vals, vals[1:]):
-                if v0 > 0 and v1 > 0 and f1 > f0:
-                    ratio = _clean_ratio(v1 / v0)
-                    if ratio:
-                        found.append((f1, ratio))
-    found.sort()
+            vs = [v for _, v in vals]
+            if min(vs) <= 0:
+                continue
+            # a value that changes and later returns to an earlier value is a tagging error
+            changed, toggles = [], False
+            for i in range(1, len(vs)):
+                if abs(vs[i] / vs[i - 1] - 1) > 0.01:
+                    if any(abs(vs[i] / x - 1) < 0.01 for x in vs[:i - 1]):
+                        toggles = True
+                    changed.append(i)
+            if toggles:
+                continue
+            for i in changed:
+                (f0, v0), (f1, v1) = vals[i - 1], vals[i]
+                if f1 > f0 and 1e-2 < v1 / v0 < 1e2:   # x1000 = scale error, not a split
+                    found.append((f0, f1, v1 / v0))
+    # Add splits one at a time, earliest first. A restatement that spans two splits
+    # is explained by the splits already found (no double counting).
     events = []
-    for f, r in found:
-        if any(r == er and abs((f - ef).days) < 400 for ef, er in events):
-            continue
-        events.append((f, r))
-    return events
+    for _ in range(10):
+        cands = []
+        for f0, f1, ratio in found:
+            known = 1.0
+            for d, r in events:
+                if f0 < d <= f1:
+                    known *= r
+            res = _clean_ratio(ratio / known)
+            if res and res != 1.0:
+                cands.append((f1, res))
+        # a real split restates several periods at about the same time
+        cands = [(f, r) for f, r in cands
+                 if sum(1 for f2, r2 in cands if r2 == r and abs((f2 - f).days) <= 120) >= 2]
+        if not cands:
+            break
+        events.append(min(cands))
+    return sorted(events)
 
 
 def _merge_splits(sec, yahoo):
@@ -457,9 +512,12 @@ def _derive(v: dict, sector: str):
     # EPS from net income / diluted shares when no EPS tag exists
     if g("eps_diluted") is None and g("net_income") is not None and g("shares_diluted"):
         v["eps_diluted"] = g("net_income") / g("shares_diluted")
-    # Banks: revenue = net interest income + noninterest income
-    if g("revenue") is None and g("net_interest_income") is not None and g("noninterest_income") is not None:
-        v["revenue"] = g("net_interest_income") + g("noninterest_income")
+    # Banks: revenue = net interest income + noninterest income. Banks often tag only their
+    # fee income as "revenue from contracts with customers", which is a small part.
+    if g("net_interest_income") is not None and g("noninterest_income") is not None:
+        bank = g("net_interest_income") + g("noninterest_income")
+        if bank > 0 and (g("revenue") is None or g("revenue") < 0.6 * bank):
+            v["revenue"] = bank
     if g("gross_profit") is None and g("revenue") is not None and g("cost_of_revenue") is not None:
         v["gross_profit"] = g("revenue") - g("cost_of_revenue")
     # EBIT / EBITDA
