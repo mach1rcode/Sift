@@ -40,7 +40,7 @@ jobs:
           restore-keys: sift-cache-
 
       - name: Check the normalization logic
-        run: python tests/test_normalize.py
+        run: python tests/test_normalize.py && python tests/test_instance.py
 
       - name: Build database
         env:

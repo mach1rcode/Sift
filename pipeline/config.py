@@ -69,10 +69,12 @@ ITEMS = {
     "eps_basic": dict(kind="dur", unit="USD/shares", label="EPS (basic)", tags=[
         "EarningsPerShareBasic",
         "EarningsPerShareBasicAndDiluted",
+        "IncomeLossFromContinuingOperationsPerBasicShare",
     ]),
     "eps_diluted": dict(kind="dur", unit="USD/shares", label="EPS (diluted)", tags=[
         "EarningsPerShareDiluted",
         "EarningsPerShareBasicAndDiluted",
+        "IncomeLossFromContinuingOperationsPerDilutedShare",
     ]),
     "shares_diluted": dict(kind="dur", unit="shares", label="Diluted shares (avg)", tags=[
         "WeightedAverageNumberOfDilutedSharesOutstanding",
@@ -114,6 +116,7 @@ ITEMS = {
         "DepreciationAmortizationAndOther",
         "Depreciation",
     ]),
+    "interest_paid": dict(kind="dur", label="Interest paid (cash)", tags=["InterestPaidNet", "InterestPaid"]),
     "sbc": dict(kind="dur", label="Stock-based compensation", tags=[
         "ShareBasedCompensation",
         "AllocatedShareBasedCompensationExpense",
@@ -184,9 +187,26 @@ ITEMS = {
     ]),
     "ltd_total": dict(kind="inst", label="Long-term debt (incl. current)", tags=[
         "LongTermDebt",
+        "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
         "DebtInstrumentCarryingAmount",
         "DebtLongtermAndShorttermCombinedAmount",
     ]),
+    # Other debt lines, used only when the standard debt tags are missing (common for REITs)
+    "debt_and_leases": dict(kind="inst", label="Debt and finance leases", tags=["DebtAndCapitalLeaseObligations"]),
+    "secured_debt": dict(kind="inst", label="Secured debt", tags=["SecuredDebt"]),
+    "unsecured_debt": dict(kind="inst", label="Unsecured debt", tags=["UnsecuredDebt"]),
+    "senior_notes": dict(kind="inst", label="Senior notes", tags=["SeniorNotes"]),
+    "senior_notes_cur": dict(kind="inst", label="Senior notes (current)", tags=["SeniorNotesCurrent"]),
+    "notes_payable": dict(kind="inst", label="Notes payable", tags=["NotesPayable", "OtherNotesPayable", "LongTermNotesPayable"]),
+    "notes_payable_cur": dict(kind="inst", label="Notes payable (current)", tags=["NotesPayableCurrent"]),
+    "conv_debt": dict(kind="inst", label="Convertible debt", tags=["ConvertibleDebtNoncurrent", "ConvertibleNotesPayable", "ConvertibleLongTermNotesPayable"]),
+    "conv_debt_cur": dict(kind="inst", label="Convertible debt (current)", tags=["ConvertibleDebtCurrent", "ConvertibleNotesPayableCurrent"]),
+    "credit_lines": dict(kind="inst", label="Lines of credit", tags=["LineOfCredit", "LongTermLineOfCredit", "OtherBorrowings"]),
+    "subordinated_debt": dict(kind="inst", label="Subordinated debt", tags=["SubordinatedDebt"]),
+    # Evidence that a company has debt (values not used), for the debt-free test
+    "debt_evidence": dict(kind="inst", label="Debt (evidence)", tags=[
+        "LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths", "LongTermDebtFairValue",
+        "DebtInstrumentFaceAmount"]),
     "total_liabilities": dict(kind="inst", label="Total liabilities", tags=["Liabilities"]),
     "equity": dict(kind="inst", label="Shareholders' equity", tags=[
         "StockholdersEquity",

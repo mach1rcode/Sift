@@ -66,6 +66,32 @@ class Series:
             self.by_end[end].append((start, val))
         self.ends = sorted(self.by_end)
 
+    @classmethod
+    def merged(cls, series_list, kind, agg=None):
+        """One series built from several tags: the first tag wins for each period
+        (or the largest value when agg == "max"). Covers tag switches over time."""
+        m = cls.__new__(cls)
+        m.kind = kind
+        keyed = {}
+        for s in series_list:
+            for end, rows in s.by_end.items():
+                for start, val in rows:
+                    k = (start, end)
+                    if k not in keyed or (agg == "max" and val > keyed[k]):
+                        keyed[k] = val
+        m.by_end = defaultdict(list)
+        for (start, end), val in keyed.items():
+            m.by_end[end].append((start, val))
+        m.ends = sorted(m.by_end)
+        return m
+
+    def instant_before(self, end, max_days=370):
+        """Latest instant value on or before `end` (within max_days). Returns (value, date)."""
+        for e in reversed(self.ends):
+            if e <= end + timedelta(days=TOL) and (end - e).days <= max_days:
+                return self.by_end[e][0][1], e
+        return None, None
+
     def _at(self, end):
         """Facts that end on (or within TOL days of) a date."""
         if end in self.by_end:
@@ -240,7 +266,7 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
     splits = _merge_splits(detect_splits(facts), sorted(splits))
 
     # Build Series for every tag of every item
-    series = {}
+    series, merged = {}, {}
     for item, spec in ITEMS.items():
         unit = spec.get("unit", "USD")
         lst = []
@@ -249,6 +275,7 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
             if rows:
                 lst.append((tag, Series(rows, spec["kind"], item, splits)))
         series[item] = lst
+        merged[item] = Series.merged([x[1] for x in lst], spec["kind"], spec.get("agg")) if len(lst) > 1 else None
 
     fy_ends_map, q_ends_map = _report_periods(facts)
     fy_ends = sorted(fy_ends_map)
@@ -270,6 +297,10 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
                 vals.append((v, tag))
         if vals:
             return max(vals, key=lambda x: x[0])
+        if merged.get(item) is not None:
+            v = fn(merged[item])
+            if v is not None:
+                return v, "+".join(t for t, _ in series[item][:3]) + " (combined)"
         return None, None
 
     def prev_end(e):
@@ -288,12 +319,20 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
         return cands[-1] if cands else None
 
     sources = {}
+    older = {}
 
     def values_at(mode, e):
         out = {}
         for item, spec in ITEMS.items():
             if spec["kind"] == "inst":
                 v, tag = pick(item, lambda s: s.instant(e))
+                if v is None and mode == "ttm" and series[item]:
+                    # latest balance-sheet value: use the most recent earlier date (within a year)
+                    cand = [(s.instant_before(e), t) for t, s in series[item]]
+                    cand = [(vd, t) for vd, t in cand if vd[0] is not None]
+                    if cand:
+                        (v, d_used), tag = max(cand, key=lambda x: x[0][1])
+                        older[item] = d_used
             elif mode == "annual":
                 v, tag = pick(item, lambda s: s.annual(e))
             elif item in SHARE_COUNT_ITEMS:
@@ -325,6 +364,7 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
     # ---- TTM (latest) ----
     latest = all_ends[-1]
     ttm = values_at("ttm", latest)
+    older_latest = dict(older)
     # balance sheet items at latest date already come from instant()
     # ---- TTM one year earlier ----
     prior_target = latest - timedelta(days=364)
@@ -354,7 +394,27 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
             so, so_date = ttm["shares_diluted"], latest
             flags.append("Shares outstanding estimated from diluted average shares")
 
+    # No debt tag at all in 3 years and tiny interest cost: treat as debt-free
+    if ttm.get("total_debt") is None:
+        debt_items = ("debt_current", "ltd_current", "st_borrowings", "ltd_noncurrent", "ltd_total",
+                      "debt_and_leases", "secured_debt", "unsecured_debt", "senior_notes", "notes_payable",
+                      "conv_debt", "conv_debt_cur", "credit_lines", "subordinated_debt", "debt_evidence")
+        cutoff = latest - timedelta(days=3 * 365)
+        any_debt = any(e >= cutoff for k in debt_items for _, s_ in series[k] for e in s_.ends)
+        rv = ttm.get("revenue")
+        small = lambda x: x is None or (rv and abs(x) / rv < 0.003)  # noqa: E731
+        if not any_debt and small(ttm.get("interest_expense")) and small(ttm.get("interest_paid")):
+            ttm["total_debt"] = 0.0
+            if ttm.get("cash") is not None:
+                ttm["net_debt"] = -ttm["cash"] - (ttm.get("st_investments") or 0)
+            sources["total_debt"] = "no debt reported"
+        else:
+            flags.append("Debt not found in standard tags (debt ratios and EV are blank)")
     # data checks
+    key_older = [ITEMS[k]["label"] for k in older_latest if k in ("total_assets", "equity", "current_assets",
+                                                                     "current_liabilities")]
+    if key_older:
+        flags.append(f"Latest quarter lacks some balance-sheet lines; used earlier values for: {', '.join(key_older)}")
     if ttm.get("revenue") is None:
         flags.append("No revenue found for the trailing 12 months")
     if ttm.get("eps_diluted") is None:
@@ -394,6 +454,9 @@ def _derive(v: dict, sector: str):
     def g(k):
         return v.get(k)
 
+    # EPS from net income / diluted shares when no EPS tag exists
+    if g("eps_diluted") is None and g("net_income") is not None and g("shares_diluted"):
+        v["eps_diluted"] = g("net_income") / g("shares_diluted")
     # Banks: revenue = net interest income + noninterest income
     if g("revenue") is None and g("net_interest_income") is not None and g("noninterest_income") is not None:
         v["revenue"] = g("net_interest_income") + g("noninterest_income")
@@ -422,7 +485,7 @@ def _derive(v: dict, sector: str):
     if lt is None and g("ltd_total") is not None:
         lt = g("ltd_total") - (g("ltd_current") or 0)
     if cur is None and lt is None:
-        v["total_debt"] = None   # no debt tag found: unknown (not zero)
+        v["total_debt"] = _other_debt(v)   # None = unknown (not zero)
     else:
         v["total_debt"] = (cur or 0) + (lt or 0)
     if v["total_debt"] is not None and g("cash") is not None:
@@ -432,3 +495,24 @@ def _derive(v: dict, sector: str):
     # Liabilities fallback
     if g("total_liabilities") is None and g("liabilities_and_equity") is not None and g("equity_total") is not None:
         v["total_liabilities"] = g("liabilities_and_equity") - g("equity_total")
+
+
+def _other_debt(v):
+    """Debt from less common tags (REITs, some tech). Groups do not overlap."""
+    g = lambda k: v.get(k)  # noqa: E731
+    if g("debt_and_leases") is not None:
+        return g("debt_and_leases")
+    parts = []
+    notes = [x for x in (
+        g("unsecured_debt"),
+        (g("senior_notes") or 0) + (g("senior_notes_cur") or 0) if g("senior_notes") is not None else None,
+        (g("notes_payable") or 0) + (g("notes_payable_cur") or 0) if g("notes_payable") is not None else None,
+    ) if x is not None]
+    if notes:
+        parts.append(max(notes))
+    for k in ("secured_debt", "subordinated_debt", "credit_lines"):
+        if g(k) is not None:
+            parts.append(g(k))
+    if g("conv_debt") is not None or g("conv_debt_cur") is not None:
+        parts.append((g("conv_debt") or 0) + (g("conv_debt_cur") or 0))
+    return sum(parts) if parts else None

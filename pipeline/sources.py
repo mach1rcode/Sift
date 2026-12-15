@@ -123,7 +123,8 @@ WANTED = {t for spec in ITEMS.values() for t in spec["tags"]}
 # Also keep tags whose names contain these words (to find better tags for new companies)
 KEEP_WORDS = ("Debt", "Borrowing", "NotesPayable", "Revenue", "SalesRevenue", "EarningsPerShare",
               "WeightedAverage", "SharesOutstanding", "Dividend", "InterestExpense", "Depreciation",
-              "OperatingIncome", "PaymentsToAcquire", "NetIncomeLoss", "ProfitLoss", "CommercialPaper")
+              "OperatingIncome", "PaymentsToAcquire", "NetIncomeLoss", "ProfitLoss", "CommercialPaper",
+              "SeniorNotes", "LineOfCredit", "InterestPaid")
 
 
 def _prune(cf: dict) -> dict:
@@ -195,6 +196,113 @@ def _companyfacts(cik: int, max_age_hours: float) -> dict | None:
     inv_path.parent.mkdir(parents=True, exist_ok=True)
     inv_path.write_text(json.dumps(_inventory(full), separators=(",", ":")))
     return cf
+
+
+# ---------------------------------------------------------------- SEC: recent filings (gap fill)
+def recent_filings(cik: int) -> list[dict]:
+    """10-K and 10-Q filings from the SEC submissions API (newest first)."""
+    r = _get(_sec(), f"https://data.sec.gov/submissions/CIK{cik:010d}.json", _sec_limiter, tries=3)
+    if r is None:
+        return []
+    rec = r.json().get("filings", {}).get("recent", {})
+    out = []
+    for i, form in enumerate(rec.get("form", [])):
+        if form in ("10-K", "10-Q", "10-K/A", "10-Q/A"):
+            out.append(dict(form=form, accn=rec["accessionNumber"][i], filed=rec["filingDate"][i],
+                            report=rec.get("reportDate", [""] * (i + 1))[i],
+                            doc=rec["primaryDocument"][i], xbrl=bool(rec.get("isXBRL", [1] * (i + 1))[i])))
+    return out
+
+
+def instance_facts(cik: int, f: dict) -> dict | None:
+    """Facts from one filing's XBRL instance, in the same shape as companyfacts."""
+    path = CACHE / "xbrl" / f"{f['accn']}.json.gz"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        with gzip.open(path, "rt") as fh:
+            return json.load(fh)
+    base = f"https://www.sec.gov/Archives/edgar/data/{cik}/{f['accn'].replace('-', '')}"
+    stem = f["doc"].rsplit(".", 1)[0]
+    r = _get(_sec(), f"{base}/{stem}_htm.xml", _sec_limiter, tries=3)
+    if r is None:  # older, non-inline filings: find the instance in the index
+        idx = _get(_sec(), f"{base}/index.json", _sec_limiter, tries=3)
+        if idx is None:
+            return None
+        names = [x["name"] for x in idx.json().get("directory", {}).get("item", [])]
+        cand = [n for n in names if n.endswith(".xml") and not n.startswith(("FilingSummary", "R"))
+                and not n.endswith(("_cal.xml", "_def.xml", "_lab.xml", "_pre.xml"))]
+        if not cand:
+            return None
+        r = _get(_sec(), f"{base}/{cand[0]}", _sec_limiter, tries=3)
+        if r is None:
+            return None
+    cf = parse_instance(r.content, f)
+    with gzip.open(path, "wt") as fh:
+        json.dump(cf, fh)
+    return cf
+
+
+def parse_instance(xml: bytes, f: dict) -> dict:
+    """Parse an XBRL instance. Keeps facts without dimensions (the registrant itself)."""
+    from lxml import etree
+    root = etree.fromstring(xml, parser=etree.XMLParser(huge_tree=True, recover=True))
+    XI = "{http://www.xbrl.org/2003/instance}"
+    ctx = {}
+    for c in root.iter(XI + "context"):
+        if c.find(f"{XI}entity/{XI}segment") is not None or c.find(f"{XI}scenario") is not None:
+            continue
+        p = c.find(XI + "period")
+        inst = p.findtext(XI + "instant")
+        if inst:
+            ctx[c.get("id")] = (None, inst.strip()[:10])
+        else:
+            ctx[c.get("id")] = (p.findtext(XI + "startDate").strip()[:10], p.findtext(XI + "endDate").strip()[:10])
+    units = {}
+    for u in root.iter(XI + "unit"):
+        div = u.find(XI + "divide")
+        if div is not None:
+            num = div.findtext(f"{XI}unitNumerator/{XI}measure") or ""
+            den = div.findtext(f"{XI}unitDenominator/{XI}measure") or ""
+            units[u.get("id")] = f"{num.split(':')[-1]}/{den.split(':')[-1]}"
+        else:
+            units[u.get("id")] = (u.findtext(XI + "measure") or "").split(":")[-1]
+    fy = fp = None
+    for el in root:
+        if not isinstance(el.tag, str):
+            continue
+        if el.tag.endswith("}DocumentFiscalYearFocus"):
+            fy = (el.text or "").strip()
+        elif el.tag.endswith("}DocumentFiscalPeriodFocus"):
+            fp = (el.text or "").strip()
+    out = {"facts": {"us-gaap": {}, "dei": {}}}
+    seen = set()
+    for el in root:
+        if not isinstance(el.tag, str) or el.get("contextRef") not in ctx:
+            continue
+        ns, _, tag = el.tag[1:].partition("}")
+        tax = "us-gaap" if "fasb.org/us-gaap" in ns else "dei" if "xbrl.sec.gov/dei" in ns else None
+        if tax is None or el.get("{http://www.w3.org/2001/XMLSchema-instance}nil") == "true":
+            continue
+        if tax == "us-gaap" and not (tag in WANTED or any(w in tag for w in KEEP_WORDS)):
+            continue
+        if tax == "dei" and tag != DEI_SHARES:
+            continue
+        try:
+            val = float((el.text or "").strip())
+        except ValueError:
+            continue
+        start, end = ctx[el.get("contextRef")]
+        unit = units.get(el.get("unitRef"), "")
+        key = (tax, tag, unit, start, end)
+        if key in seen:
+            continue
+        seen.add(key)
+        row = dict(end=end, val=val, accn=f["accn"], fy=int(fy) if fy and fy.isdigit() else None,
+                   fp=fp, form=f["form"], filed=f["filed"])
+        if start:
+            row["start"] = start
+        out["facts"][tax].setdefault(tag, {"units": {}})["units"].setdefault(unit, []).append(row)
+    return out
 
 
 # ---------------------------------------------------------------- prices

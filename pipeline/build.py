@@ -21,7 +21,7 @@ import sys
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -50,17 +50,68 @@ def item_label(k):
     return ITEMS[k]["label"] if k in ITEMS else DERIVED_LABELS.get(k, k)
 
 
+def merge_facts(a: dict, b: dict) -> dict:
+    out = {"cik": a.get("cik"), "entityName": a.get("entityName"), "facts": {}}
+    for src in (a, b):
+        for tax, tags in src.get("facts", {}).items():
+            for tag, body in tags.items():
+                for unit, rows in body.get("units", {}).items():
+                    out["facts"].setdefault(tax, {}).setdefault(tag, {"units": {}})["units"].setdefault(unit, []).extend(rows)
+    return out
+
+
+def accessions(cf: dict) -> set:
+    out = set()
+    for body in cf.get("facts", {}).get("us-gaap", {}).values():
+        for rows in body.get("units", {}).values():
+            for r in rows:
+                out.add(r["accn"])
+    return out
+
+
+def fill_gap(cik: int, cf: dict, today: date):
+    """SEC's company-facts summary sometimes leaves out filings (seen for utilities, REITs
+    and some others). Compare it with the company's filing list; read any 10-K/10-Q from
+    the last two years that is missing directly from its XBRL document."""
+    try:
+        have = accessions(cf)
+        cutoff = (today - timedelta(days=800)).isoformat()
+        missing = [f for f in sources.recent_filings(cik)
+                   if f["filed"] >= cutoff and f["accn"] not in have and f["xbrl"]][:6]
+        added = 0
+        for f in missing:
+            inst = sources.instance_facts(cik, f)
+            if inst:
+                cf = merge_facts(cf, inst)
+                added += 1
+    except Exception as e:  # noqa: BLE001
+        print(f"warning: gap fill failed for CIK {cik}: {e!r}")
+        return None
+    if added:
+        return cf, f"{added} filing(s) missing from SEC summary data were read from their XBRL documents"
+    return None
+
+
 def process(info: dict, today: date):
     t0 = time.time()
+    ov = OVERRIDES.get(info["ticker"], {})
     cf = sources.companyfacts(info["cik"])
     px = sources.chart(info["ticker"])
     if cf is None:
         return dict(info=info, error="SEC companyfacts not found")
+    for old_cik in ov.get("prior_ciks", []):   # company moved to a new CIK (e.g. re-incorporation)
+        old = sources.companyfacts(old_cik)
+        if old:
+            cf = merge_facts(cf, old)
+    gap_note = fill_gap(info["cik"], cf, today)
+    if gap_note:
+        cf = gap_note[0]
     splits = [(date.fromisoformat(d), r) for d, r in (px or {}).get("splits", [])]
     norm = normalize(cf, splits=splits, sector=info.get("sector", ""))
     if "error" in norm:
         return dict(info=info, error=norm["error"])
-    ov = OVERRIDES.get(info["ticker"], {})
+    if gap_note:
+        norm["flags"].insert(0, gap_note[1])
     m, hist, flags = compute(info, norm, px, today, ov)
     if px is None:
         flags.append("No price data (valuation and dividend metrics are blank)")

@@ -1,4 +1,11 @@
 {
-  "_note": "Per-ticker fixes. share_class_ratio: the filing reports EPS and share counts per Class A share; divide EPS by this ratio to get per-share values for the listed class.",
-  "BRK.B": {"share_class_ratio": 1500}
+  "_note": "Per-ticker fixes. share_class_ratio: the filing reports EPS and share counts per Class A share; divide by this ratio for the listed class. prior_ciks: older SEC CIKs of the same company (for example after a re-incorporation); their history is merged.",
+  "BRK.B": {
+    "share_class_ratio": 1500
+  },
+  "XOM": {
+    "prior_ciks": [
+      34088
+    ]
+  }
 }
