@@ -51,7 +51,7 @@ _m("net_margin", "Net margin", "Profitability", "pct", "high", "Net income / rev
 _m("fcf_margin", "FCF margin", "Profitability", "pct", "high", "Free cash flow / revenue, TTM", short="FCF margin")
 _m("roe", "ROE", "Profitability", "pct", "high", "Net income / average equity, TTM")
 _m("roa", "ROA", "Profitability", "pct", "high", "Net income / average assets, TTM")
-_m("roic", "ROIC", "Profitability", "pct", "high", "After-tax EBIT / average (debt + equity - cash), TTM")
+_m("roic", "ROIC", "Profitability", "pct", "high", "After-tax EBIT / average (debt + equity), TTM")
 _m("roic_avg_5y", "ROIC 5y avg", "Profitability", "pct", "high", "Average ROIC over the last 5 fiscal years", short="ROIC 5y")
 # ---- Financial health
 _m("current_ratio", "Current ratio", "Health", "x", "high", "Current assets / current liabilities", short="Current")
@@ -146,7 +146,7 @@ def roic_of(v, ic_prev=None):
     ebit = v.get("ebit")
     if ebit is None or v.get("equity") is None:
         return None
-    ic = (v.get("total_debt") or 0) + v["equity"] - (v.get("cash") or 0) - (v.get("st_investments") or 0)
+    ic = (v.get("total_debt") or 0) + v["equity"]
     ic = avg(ic, ic_prev)
     if ic is None or ic <= 0:
         return None
@@ -154,9 +154,11 @@ def roic_of(v, ic_prev=None):
 
 
 def invested_capital(v):
+    """Book capital: debt + shareholders' equity. Cash is not subtracted, because cash-rich
+    companies would then show ROIC in the hundreds of percent."""
     if v is None or v.get("equity") is None:
         return None
-    return (v.get("total_debt") or 0) + v["equity"] - (v.get("cash") or 0) - (v.get("st_investments") or 0)
+    return (v.get("total_debt") or 0) + v["equity"]
 
 
 # ---------------------------------------------------------------- dividends
@@ -366,6 +368,8 @@ def compute(info: dict, norm: dict, px: dict | None, today: date, overrides: dic
         out["fwd_yield"] = 0.0
         out["dps"] = 0.0
         out["div_streak"] = 0
+    if out["dps"] is None and t.get("dps_declared") is not None:
+        out["dps"] = t["dps_declared"] / ratio   # from the filings when there is no price data
     out["fcf_payout"] = pos_div(t.get("dividends_paid"), t.get("fcf"))
     if mcap:
         out["shareholder_yield"] = ((t.get("dividends_paid") or 0) + (t.get("buybacks") or 0)) / mcap

@@ -21,7 +21,7 @@ A GitHub Actions job runs each weekday at 22:30 UTC (after the market close). Th
 
 1. Gets the S&P 500 list from Wikipedia. If Wikipedia is not available, it uses the saved list in `pipeline/sp500_constituents.csv`.
 2. Gets each company's XBRL "company facts" from SEC EDGAR (`data.sec.gov`). These are the values from the 10-K and 10-Q filings.
-3. Gets prices, dividends and splits from Yahoo Finance. SEC does not publish prices.
+3. Gets prices and dividends from Yahoo Finance. SEC does not publish prices. Yahoo often refuses GitHub's servers, so set the repository variable `PRICE_PROXY_URL` to a Cloudflare Worker that forwards Yahoo requests (the PDG worker works).
 4. Normalizes the statements (see below) and calculates the metrics.
 5. Publishes the app and the data to GitHub Pages.
 
@@ -35,8 +35,13 @@ Companies use different XBRL tags for the same line. `pipeline/config.py` maps e
 - **Quarterly values** come from 3-month facts. If a filing gives only year-to-date values (most cash-flow statements do), the pipeline subtracts the earlier year-to-date value. Q4 = full year minus 9 months.
 - **TTM** (trailing 12 months) = last fiscal year + current year-to-date − prior-year year-to-date.
 - **Restatements:** for the same period, the latest filing wins.
-- **Splits:** per-share values and share counts from filings made before a split are adjusted for that split.
-- **Banks:** if there is no revenue tag, revenue = net interest income + noninterest income. EV, ROIC, current ratio and Altman Z are not calculated for the Financials sector.
+- **Tag changes:** if a company changes tags (for example, a new revenue tag in 2026), the pipeline joins the old and new tags into one series.
+- **Splits:** the pipeline finds splits in the SEC data itself. A later filing restates earlier share counts or EPS by a clean ratio (2, 3, 10 ...). Per-share values and share counts from filings made before the split are then adjusted.
+- **Missing filings:** the SEC summary data ("company facts") leaves out some recent filings. This occurs for many utilities and REITs. The job compares it with each company's filing list and reads any missing 10-K or 10-Q directly from its XBRL document.
+- **Scale errors:** some filers tag a value in thousands or millions by mistake. The pipeline corrects values that are 1,000 or 1,000,000 times too small.
+- **Debt:** if a company uses none of the standard debt tags, the pipeline tries other tags (senior notes, unsecured debt, lines of credit). If it finds no debt tag, no debt maturities and almost no interest cost, the company is shown as debt-free. Otherwise debt is shown as unknown, not zero.
+- **Banks:** revenue = net interest income + noninterest income. EV, ROIC, current ratio and Altman Z are not calculated for the Financials sector.
+- **ROIC** = after-tax EBIT / average (debt + equity). Gross margin is not shown for utilities and REITs, because their cost lines are partial.
 - **Derived lines:** gross profit, EBIT, EBITDA, free cash flow, total debt and net debt.
 - `pipeline/overrides.json` holds per-company fixes. Example: Berkshire Hathaway reports EPS per Class A share, so the pipeline divides by 1,500 for BRK.B.
 
