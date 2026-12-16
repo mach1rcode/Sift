@@ -112,6 +112,21 @@ def process(info: dict, today: date):
         return dict(info=info, error=norm["error"])
     if gap_note:
         norm["flags"].insert(0, gap_note[1])
+    # Several share classes (BRK.B, V, GOOGL ...): add the classes from the cover page
+    weak = any(f.startswith(("Shares outstanding estimated", "Shares outstanding from balance")) for f in norm["flags"])
+    if weak or ov.get("class_ratios"):
+        try:
+            cs = sources.class_shares(info["cik"])
+        except Exception:  # noqa: BLE001
+            cs = []
+        if cs:
+            ratios = ov.get("class_ratios", {})
+            total = sum(c["val"] * ratios.get(c["member"], 1) for c in cs)
+            if total > 0:
+                norm["shares_out"], norm["shares_out_date"] = total, cs[0]["end"]
+                norm["flags"] = [f for f in norm["flags"] if not f.startswith("Shares outstanding")]
+                norm["flags"].append("Shares outstanding = sum of share classes on the cover page"
+                                     + (" (converted to the listed class)" if ratios else ""))
     m, hist, flags = compute(info, norm, px, today, ov)
     if px is None:
         flags.append("No price data (valuation and dividend metrics are blank)")
@@ -250,6 +265,11 @@ def main():
         universe = universe[: args.limit]
     print(f"Building {len(universe)} companies")
 
+    t0 = time.time()
+    no_price = sources.prefetch_prices([u["ticker"] for u in universe])
+    sources.STATS["px_missing"] = len(no_price)
+    print(f"Prices: {len(universe) - len(no_price)} of {len(universe)} in {time.time() - t0:.0f}s. "
+          f"{sources.STATS}", flush=True)
     results, errors = [], []
     with ThreadPoolExecutor(args.workers) as ex:
         futs = {ex.submit(process, u, today): u for u in universe}

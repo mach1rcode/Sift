@@ -162,7 +162,9 @@ def _inventory(cf: dict) -> dict:
 
 # Cache folders change when the kept tags change, so new tags are downloaded at once
 import hashlib  # noqa: E402
+PARSER_VERSION = "2"   # change when parse_instance output changes
 TAGSET = hashlib.sha1(("|".join(sorted(WANTED)) + "|" + "|".join(KEEP_WORDS)).encode()).hexdigest()[:8]
+XBRL_SET = TAGSET + PARSER_VERSION
 
 _cik_locks: dict = {}
 _cik_locks_guard = threading.Lock()
@@ -220,7 +222,7 @@ def recent_filings(cik: int) -> list[dict]:
 
 def instance_facts(cik: int, f: dict) -> dict | None:
     """Facts from one filing's XBRL instance, in the same shape as companyfacts."""
-    path = CACHE / f"xbrl-{TAGSET}" / f"{f['accn']}.json.gz"
+    path = CACHE / f"xbrl-{XBRL_SET}" / f"{f['accn']}.json.gz"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         with gzip.open(path, "rt") as fh:
@@ -246,14 +248,30 @@ def instance_facts(cik: int, f: dict) -> dict | None:
     return cf
 
 
+def class_shares(cik: int) -> list[dict]:
+    """Cover-page share counts by share class, from the latest 10-K or 10-Q."""
+    for f in recent_filings(cik)[:2]:
+        inst = instance_facts(cik, f)
+        if inst and inst.get("class_shares"):
+            return inst["class_shares"]
+    return []
+
+
 def parse_instance(xml: bytes, f: dict) -> dict:
     """Parse an XBRL instance. Keeps facts without dimensions (the registrant itself)."""
     from lxml import etree
     root = etree.fromstring(xml, parser=etree.XMLParser(huge_tree=True, recover=True))
     XI = "{http://www.xbrl.org/2003/instance}"
-    ctx = {}
+    ctx, cls_ctx = {}, {}
     for c in root.iter(XI + "context"):
-        if c.find(f"{XI}entity/{XI}segment") is not None or c.find(f"{XI}scenario") is not None:
+        seg = c.find(f"{XI}entity/{XI}segment")
+        if seg is not None or c.find(XI + "scenario") is not None:
+            # keep share-class contexts (one StatementClassOfStockAxis member) for share counts
+            mem = [m for m in seg] if seg is not None else []
+            if len(mem) == 1 and (mem[0].get("dimension") or "").endswith("StatementClassOfStockAxis"):
+                inst = c.findtext(f"{XI}period/{XI}instant")
+                if inst:
+                    cls_ctx[c.get("id")] = (inst.strip()[:10], (mem[0].text or "").split(":")[-1])
             continue
         p = c.find(XI + "period")
         inst = p.findtext(XI + "instant")
@@ -278,8 +296,17 @@ def parse_instance(xml: bytes, f: dict) -> dict:
             fy = (el.text or "").strip()
         elif el.tag.endswith("}DocumentFiscalPeriodFocus"):
             fp = (el.text or "").strip()
-    out = {"facts": {"us-gaap": {}, "dei": {}}}
+    out = {"facts": {"us-gaap": {}, "dei": {}}, "class_shares": []}
     seen = set()
+    for el in root:
+        if (isinstance(el.tag, str) and el.tag.endswith("}" + DEI_SHARES)
+                and el.get("contextRef") in cls_ctx):
+            try:
+                end, member = cls_ctx[el.get("contextRef")]
+                out["class_shares"].append(dict(end=end, member=member, val=float((el.text or "").strip()),
+                                                accn=f["accn"], filed=f["filed"]))
+            except ValueError:
+                pass
     for el in root:
         if not isinstance(el.tag, str) or el.get("contextRef") not in ctx:
             continue
@@ -311,6 +338,8 @@ def parse_instance(xml: bytes, f: dict) -> dict:
 
 # ---------------------------------------------------------------- prices
 _yh_limiter = RateLimiter(3)
+_px_limiter = RateLimiter(1.5)    # the price proxy (Cloudflare Worker -> Yahoo) is throttled above ~2/s
+PRICE_FETCH = {"enabled": True}  # set False after the prefetch pass, so failures are not retried per company
 _yh_session = requests.Session()
 _yh_session.headers.update({"User-Agent": BROWSER_UA})
 
@@ -319,13 +348,15 @@ def yahoo_symbol(ticker: str) -> str:
     return ticker.replace(".", "-")
 
 
-def chart(ticker: str, max_age_hours: float = 6) -> dict | None:
+def chart(ticker: str, max_age_hours: float = 20) -> dict | None:
     """Monthly price history (max range), dividends and splits, latest price."""
     sym = yahoo_symbol(ticker)
     path = CACHE / "yahoo" / f"{sym}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
         return json.loads(path.read_text())
+    if not PRICE_FETCH["enabled"]:
+        return None
     raw = None
     if _yahoo_strikes["n"] < YAHOO_MAX_STRIKES:
         for host in ("query1", "query2"):
@@ -363,13 +394,55 @@ def _proxy_chart(sym: str) -> dict | None:
     base = os.environ.get("PRICE_PROXY_URL", "").strip().rstrip("/")
     if not base:
         return None
-    r = _get(_yh_session, f"{base}/?symbol={sym}", _yh_limiter, tries=2)
-    if r is None:
+    _px_limiter.wait()
+    try:
+        r = _yh_session.get(f"{base}/?symbol={sym}", timeout=60)
+    except requests.RequestException as e:
+        STATS.setdefault("px_proxy_errors", {}).setdefault(type(e).__name__, 0)
+        STATS["px_proxy_errors"][type(e).__name__] += 1
+        return None
+    codes = STATS.setdefault("px_proxy_errors", {})
+    if r.status_code != 200:
+        codes[str(r.status_code)] = codes.get(str(r.status_code), 0) + 1
         return None
     try:
-        return r.json().get("dividends")
+        d = r.json()
     except ValueError:
+        codes["bad-json"] = codes.get("bad-json", 0) + 1
         return None
+    ch = d.get("dividends") or {}
+    if not (ch.get("chart") or {}).get("result"):
+        err = (ch.get("chart") or {}).get("error") or d.get("error") or "empty"
+        key = str(err.get("code") if isinstance(err, dict) else err)[:40]
+        codes[key] = codes.get(key, 0) + 1
+        return None
+    return ch
+
+
+def prefetch_prices(tickers: list[str]) -> list[str]:
+    """Get prices for all tickers before the SEC work. Slows down and pauses when the
+    source starts refusing, then retries the failures once. Returns tickers with no price."""
+    def run(lst, pause_after=5, pause=45):
+        failed, streak = [], 0
+        for t in lst:
+            if chart(t) is None:
+                failed.append(t)
+                streak += 1
+                if streak >= pause_after:
+                    print(f"  prices: {streak} failures in a row; pausing {pause}s", flush=True)
+                    time.sleep(pause)
+                    streak = 0
+            else:
+                streak = 0
+        return failed
+    failed = run(tickers)
+    if failed:
+        print(f"  prices: retrying {len(failed)} tickers after a pause", flush=True)
+        time.sleep(60)
+        _px_limiter.gap = 2.0
+        failed = run(failed, pause_after=4, pause=90)
+    PRICE_FETCH["enabled"] = False
+    return failed
 
 
 def parse_chart(raw: dict) -> dict | None:

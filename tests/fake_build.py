@@ -139,6 +139,7 @@ sources.sp500 = lambda: U
 sources.companyfacts = lambda cik, **k: fake_cf(cik)
 sources.chart = lambda t, **k: fake_chart(t)
 sources.recent_filings = lambda cik: []
+sources.prefetch_prices = lambda tickers: []
 
 import os  # noqa: E402
 os.environ.setdefault("SEC_USER_AGENT", "fake-build test@example.invalid")

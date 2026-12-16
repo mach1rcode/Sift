@@ -243,8 +243,11 @@ def compute(info: dict, norm: dict, px: dict | None, today: date, overrides: dic
     if eps_prior is not None:
         eps_prior /= ratio
     shares = norm.get("shares_out")
-    if ratio != 1 and t.get("shares_diluted"):
+    if ratio != 1 and t.get("shares_diluted") and not ov.get("class_ratios"):
         shares = t["shares_diluted"] * ratio
+    if eps is None and t.get("net_income") is not None and shares:
+        eps = t["net_income"] / shares   # no EPS or share tags (several share classes)
+        flags.append("EPS estimated as net income / shares outstanding")
     # sanity: compare share count with net income / EPS
     if shares and eps and t.get("net_income") and eps * ratio != 0:
         implied = t["net_income"] / eps
