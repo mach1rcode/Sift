@@ -262,6 +262,8 @@ const F = {
 const short = k => (S.M[k] && (S.M[k].short || S.M[k].label)) || k;
 const fmt = (key, v) => { const m = S.M[key]; return (F[m ? m.fmt : 'num'] || F.num)(v); };
 const negCls = v => v != null && v < 0 ? ' neg' : '';
+// row-aware format: "24+" when the dividend history is too short to see the start of the streak
+const fmtR = (r, k) => fmt(k, r[k]) + (k === 'div_streak' && r.streak_capped && r[k] ? '+' : '');
 function stmtFmt(item, v) {
   if (v == null) return '—';
   if (PER_SHARE.has(item)) return F.usd(v);
@@ -371,14 +373,14 @@ function cardHTML(r) {
   return `<a class="card" href="#/co/${encodeURIComponent(r.ticker)}">
     <div class="c-top"><div><span class="tk">${esc(r.ticker)}</span>${r.flags ? '<span class="flag-dot" title="Data notes"></span>' : ''}<span class="nm">${esc(r.name)}</span></div>
     <div class="px num">${F.usd(r.price)}<small>${compact(r.market_cap)}</small></div></div>
-    <div class="c-m">${cols.map(k => `<div class="${st.sort.key === k ? 'sorted' : ''}"><label>${esc(short(k))}</label><b class="${negCls(r[k]).trim()}">${fmt(k, r[k])}</b></div>`).join('')}</div>
+    <div class="c-m">${cols.map(k => `<div class="${st.sort.key === k ? 'sorted' : ''}"><label>${esc(short(k))}</label><b class="${negCls(r[k]).trim()}">${fmtR(r, k)}</b></div>`).join('')}</div>
   </a>`;
 }
 function tableHTML(list) {
   const cols = ['price', 'market_cap'].concat(st.cols.filter(k => k !== 'price' && k !== 'market_cap'));
   const th = (k, label) => `<th data-sort="${k}" class="${st.sort.key === k ? 'on' : ''}">${esc(label)}${st.sort.key === k ? (st.sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
   return `<div class="tbl-wrap"><table class="grid"><thead><tr>${th('ticker', 'Ticker')}${cols.map(k => th(k, short(k))).join('')}</tr></thead><tbody>` +
-    list.map(r => `<tr data-go="${esc(r.ticker)}"><td>${esc(r.ticker)}</td>${cols.map(k => `<td class="${negCls(r[k]).trim()}">${fmt(k, r[k])}</td>`).join('')}</tr>`).join('') +
+    list.map(r => `<tr data-go="${esc(r.ticker)}"><td>${esc(r.ticker)}</td>${cols.map(k => `<td class="${negCls(r[k]).trim()}">${fmtR(r, k)}</td>`).join('')}</tr>`).join('') +
     `</tbody></table></div>`;
 }
 function renderResults() {
@@ -642,7 +644,7 @@ function renderCompany(co) {
     <div class="tabs" id="tabs">${[['income', 'Income'], ['balance', 'Balance sheet'], ['cashflow', 'Cash flow'], ['ratios', 'Ratios']].map(([k, l]) => `<button data-tab="${k}" class="${DSTATE.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div id="rowchart"></div><div class="stmt" id="stmt"></div>
     <div class="chart-cap"><span>Tap a row to chart it</span><span>${fin ? 'Bank and insurer statements use fewer lines' : ''}</span></div></div>
-  ${Object.entries(groups).map(([g, ds]) => `<div class="sec"><div class="sec-h"><h4>${esc(g)}</h4>${g === 'Valuation' ? '<span class="legend">dot = rank in S&amp;P 500</span>' : ''}</div><div class="mgrid">${ds.map(d => metricRow(d, m[d.key])).join('')}</div>${g === 'Dividends' ? divBlock(co) : ''}</div>`).join('')}
+  ${Object.entries(groups).map(([g, ds]) => `<div class="sec"><div class="sec-h"><h4>${esc(g)}</h4>${g === 'Valuation' ? '<span class="legend">dot = rank in S&amp;P 500</span>' : ''}</div><div class="mgrid">${ds.map(d => metricRow(d, m[d.key], d.key === 'div_streak' && m._streak_capped)).join('')}</div>${g === 'Dividends' ? divBlock(co) : ''}</div>`).join('')}
   <div class="sec"><div class="sec-h"><h4>Data sources</h4></div>
     <div class="links">${co.filings.slice(-6).reverse().map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.form)} · ${esc(f.fp)} FY${esc(f.fy)}<span>period ${esc(dateLong(f.end))}</span></a>`).join('')}</div>
     <details><summary>XBRL tags used for each line</summary><div class="tags">${Object.entries(co.sources).map(([k, t]) => `${esc(label(k))}: <code>${esc(t)}</code>`).join('<br>')}</div></details>
@@ -660,11 +662,11 @@ function label(k) {
   for (const rows of Object.values(S.meta.statements)) for (const [i, l] of rows) if (i === k) return l;
   return k;
 }
-function metricRow(d, v) {
+function metricRow(d, v, plus) {
   const p = pctRank(d.key, v);
   let cls = '';
   if (p != null && d.better) { const good = d.better === 'high' ? p : 1 - p; cls = good >= .67 ? 'g' : good <= .33 ? 'b' : ''; }
-  return `<div class="mrow" title="${esc(d.desc)}"><div class="l"><span>${esc(d.label)}</span><b class="${negCls(v).trim()}">${fmt(d.key, v)}</b></div>${p != null ? `<div class="pbar"><i class="${cls}" style="left:${(p * 100).toFixed(1)}%"></i></div>` : ''}</div>`;
+  return `<div class="mrow" title="${esc(d.desc)}"><div class="l"><span>${esc(d.label)}</span><b class="${negCls(v).trim()}">${fmt(d.key, v)}${plus && v ? '+' : ''}</b></div>${p != null ? `<div class="pbar"><i class="${cls}" style="left:${(p * 100).toFixed(1)}%"></i></div>` : ''}</div>`;
 }
 function divBlock(co) {
   if (!co.dividends.length) return '<p class="note">No dividends in the price history.</p>';

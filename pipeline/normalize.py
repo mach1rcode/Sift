@@ -448,6 +448,9 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
         elif ttm.get("shares_diluted"):
             so, so_date = ttm["shares_diluted"], latest
             flags.append("Shares outstanding estimated from diluted average shares")
+        else:
+            so, so_date = None, None
+            flags.append("Shares outstanding estimated: no current cover-page count")
 
     # No debt tag at all in 3 years and tiny interest cost: treat as debt-free
     if ttm.get("total_debt") is None:

@@ -230,6 +230,12 @@ def compute(info: dict, norm: dict, px: dict | None, today: date, overrides: dic
         return s[j] if 0 <= j < len(s) else None
 
     price = px.get("price") if px else None
+    if px and px.get("months"):   # one row per month (some sources repeat the current month)
+        dedup = {}
+        for m_ in px["months"]:
+            dedup[m_[0]] = m_
+        px = dict(px, months=[dedup[k] for k in sorted(dedup)])
+    extra = {"streak_capped": False}
     out = {k: None for k in (m["key"] for m in METRICS)}
     out["price"] = price
 
@@ -358,14 +364,18 @@ def compute(info: dict, norm: dict, px: dict | None, today: date, overrides: dic
             r0 = dv.rate_at(last)
             for n in (1, 3, 5, 10):
                 out[f"dgr_{n}y"] = cagr(dv.rate_at(_years_ago(last, n)), r0, n) if r0 else None
-            streak = 0
+            streak, capped = 0, False
+            first = dv.reg[0][0]
             for k in range(0, 80):
                 a, b = dv.rate_at(_years_ago(last, k)), dv.rate_at(_years_ago(last, k + 1))
                 if b > 0 and a > b * 1.0001:
                     streak += 1
                 else:
+                    # stopped only because the dividend history starts here: count is a minimum
+                    capped = streak > 0 and _years_ago(last, k + 1) < first + timedelta(days=200)
                     break
             out["div_streak"] = streak
+            extra["streak_capped"] = capped
     elif price:
         out["div_yield"] = 0.0
         out["fwd_yield"] = 0.0
@@ -404,6 +414,9 @@ def compute(info: dict, norm: dict, px: dict | None, today: date, overrides: dic
     for k, v in out.items():
         if isinstance(v, float) and (math.isnan(v) or math.isinf(v)):
             out[k] = None
+    if extra["streak_capped"] and dv.reg:
+        flags.append(f"Dividend history starts {dv.reg[0][0].year}: years of increases is a minimum")
+    out["_streak_capped"] = 1 if extra["streak_capped"] else 0
     return out, hist, flags
 
 

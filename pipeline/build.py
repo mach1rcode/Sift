@@ -169,6 +169,8 @@ def company_json(r):
 
 
 SCREEN_INFO = ["ticker", "name", "sector", "industry"]
+# notes that are information only (no orange dot in the app)
+INFO_FLAGS = ("Dividend history starts", "Shares outstanding = sum")
 
 
 def write_db(path: Path, results, built_at):
@@ -291,12 +293,13 @@ def main():
     built_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
 
     # screen.json
-    fields = SCREEN_INFO + ["period_end", "flags"] + METRIC_KEYS
+    fields = SCREEN_INFO + ["period_end", "flags", "streak_capped"] + METRIC_KEYS
     rows = []
     for r in results:
         i = r["info"]
         rows.append([i["ticker"], i["name"], i["sector"], i["industry"], r["norm"]["ttm"]["end"],
-                     len(r["flags"])] + [rnd(r["metrics"].get(k), 5) for k in METRIC_KEYS])
+                     len([f for f in r["flags"] if not f.startswith(INFO_FLAGS) and "read from their XBRL" not in f]),
+                     r["metrics"].get("_streak_capped", 0)] + [rnd(r["metrics"].get(k), 5) for k in METRIC_KEYS])
     (out / "screen.json").write_text(json.dumps(dict(built=built_at, fields=fields, rows=rows),
                                                 separators=(",", ":")))
     with open(out / "screen.csv", "w", newline="") as f:
