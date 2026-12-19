@@ -1,0 +1,767 @@
+{
+ "built": "2026-12-19T01:35Z",
+ "companies": 503,
+ "errors": [],
+ "coverage": {
+  "price": 503,
+  "market_cap": 503,
+  "ev": 417,
+  "pe": 477,
+  "pe_avg_5y": 463,
+  "pe_vs_avg": 446,
+  "peg_5y": 302,
+  "peg_3y": 281,
+  "ps": 497,
+  "pb": 468,
+  "p_fcf": 426,
+  "ev_ebitda": 385,
+  "ev_sales": 411,
+  "earnings_yield": 499,
+  "fcf_yield": 471,
+  "rev_growth": 493,
+  "rev_cagr_3y": 482,
+  "rev_cagr_5y": 475,
+  "eps_growth": 445,
+  "eps_cagr_3y": 410,
+  "eps_cagr_5y": 381,
+  "fcf_cagr_5y": 380,
+  "bvps_cagr_5y": 422,
+  "share_change_5y": 458,
+  "gross_margin": 295,
+  "op_margin": 425,
+  "net_margin": 497,
+  "fcf_margin": 470,
+  "roe": 465,
+  "roa": 499,
+  "roic": 399,
+  "roic_avg_5y": 397,
+  "current_ratio": 397,
+  "quick_ratio": 397,
+  "debt_equity": 452,
+  "net_debt_ebitda": 385,
+  "interest_coverage": 329,
+  "altman_z": 380,
+  "piotroski": 484,
+  "div_yield": 503,
+  "fwd_yield": 503,
+  "payout_ratio": 383,
+  "fcf_payout": 334,
+  "dgr_1y": 407,
+  "dgr_3y": 393,
+  "dgr_5y": 373,
+  "dgr_10y": 363,
+  "div_streak": 503,
+  "shareholder_yield": 503,
+  "eps": 499,
+  "dps": 503,
+  "fcf_ps": 471,
+  "bvps": 503,
+  "ret_1y": 500,
+  "ret_3y": 495,
+  "ret_5y": 491,
+  "off_high": 503
+ },
+ "downloads": {
+  "sec_ok": 501,
+  "sec_fail": 0,
+  "px_yahoo": 0,
+  "px_proxy": 503,
+  "px_fail": 0,
+  "px_proxy_errors": {},
+  "px_missing": 0
+ },
+ "flagged": {
+  "AAPL": [
+   "Dividend history starts 2012: years of increases is a minimum"
+  ],
+  "ABBV": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "Dividend history starts 2013: years of increases is a minimum"
+  ],
+  "ABNB": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "ACGL": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "ACN": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "AEE": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "AEP": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "AIZ": [
+   "Dividend history starts 2004: years of increases is a minimum"
+  ],
+  "ALB": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "ALGN": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "AMD": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "AMGN": [
+   "Dividend history starts 2011: years of increases is a minimum"
+  ],
+  "AMP": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "AMT": [
+   "Dividend history starts 2011: years of increases is a minimum"
+  ],
+  "AOS": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "APA": [
+   "No revenue found for the trailing 12 months"
+  ],
+  "APD": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "APP": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "ARES": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "EPS estimated as net income / shares outstanding"
+  ],
+  "AWK": [
+   "Dividend history starts 2008: years of increases is a minimum"
+  ],
+  "AZO": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "BF.B": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "BKNG": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "Dividend history starts 2024: years of increases is a minimum"
+  ],
+  "BKR": [
+   "No diluted EPS found for the trailing 12 months",
+   "EPS estimated as net income / shares outstanding"
+  ],
+  "BLK": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Share count (324M) differs from NI/EPS (157M)"
+  ],
+  "BR": [
+   "Dividend history starts 2007: years of increases is a minimum"
+  ],
+  "BRK.B": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page (converted to the listed class)",
+   "EPS estimated as net income / shares outstanding"
+  ],
+  "BXP": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "C": [
+   "3 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "CAH": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "CARR": [
+   "Dividend history starts 2020: years of increases is a minimum"
+  ],
+  "CCI": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "CEG": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2022: years of increases is a minimum"
+  ],
+  "CHTR": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "CLX": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "CMCSA": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Dividend history starts 2008: years of increases is a minimum"
+  ],
+  "CME": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "CMS": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "CNP": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "COIN": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "COST": [
+   "Dividend history starts 2004: years of increases is a minimum"
+  ],
+  "CPRT": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "CRM": [
+   "Dividend history starts 2024: years of increases is a minimum"
+  ],
+  "CSCO": [
+   "Dividend history starts 2011: years of increases is a minimum"
+  ],
+  "CVNA": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "D": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "DASH": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "DDOG": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "DELL": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "Dividend history starts 2022: years of increases is a minimum"
+  ],
+  "DLR": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "DOW": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "DPZ": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "DTE": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "DUK": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "DVA": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "EBAY": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2019: years of increases is a minimum"
+  ],
+  "ECHO": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "ED": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "EIX": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2004: years of increases is a minimum"
+  ],
+  "EL": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "ELV": [
+   "Dividend history starts 2011: years of increases is a minimum"
+  ],
+  "EME": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "ERIE": [
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "EPS estimated as net income / shares outstanding",
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "ES": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "ESS": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "ETR": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "EVRG": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "EXC": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "EXPD": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "EXPE": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "F": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "FDS": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "FDXF": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "FE": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "FERG": [
+   "No revenue found for the trailing 12 months",
+   "No diluted EPS found for the trailing 12 months"
+  ],
+  "FICO": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "FOX": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Dividend history starts 2019: years of increases is a minimum"
+  ],
+  "FOXA": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Dividend history starts 2019: years of increases is a minimum"
+  ],
+  "FRT": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "GD": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "GDDY": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "GEHC": [
+   "Dividend history starts 2023: years of increases is a minimum"
+  ],
+  "GEV": [
+   "Dividend history starts 2024: years of increases is a minimum"
+  ],
+  "GILD": [
+   "Dividend history starts 2015: years of increases is a minimum"
+  ],
+  "GOOG": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Dividend history starts 2024: years of increases is a minimum"
+  ],
+  "GOOGL": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Dividend history starts 2024: years of increases is a minimum"
+  ],
+  "GPC": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "GRMN": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "GWW": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "HCA": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "HLT": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "HON": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "HONA": [
+   "No annual report (10-K) yet; figures come from quarterly reports",
+   "No revenue found for the trailing 12 months",
+   "No diluted EPS found for the trailing 12 months",
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "HOOD": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "HRL": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "HSY": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "EPS estimated as net income / shares outstanding"
+  ],
+  "IBKR": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "IBM": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "ICE": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2013: years of increases is a minimum"
+  ],
+  "INVH": [
+   "Dividend history starts 2017: years of increases is a minimum"
+  ],
+  "IRM": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "IT": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "JBHT": [
+   "Dividend history starts 2004: years of increases is a minimum"
+  ],
+  "JNJ": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "KIM": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "KKR": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No diluted EPS found for the trailing 12 months",
+   "EPS estimated as net income / shares outstanding"
+  ],
+  "KMB": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "KO": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "LEN": [
+   "Latest quarter lacks some balance-sheet lines; used earlier values for: Total assets",
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "LHX": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "LIN": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "LMT": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "LNT": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "LOW": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "LRCX": [
+   "Dividend history starts 2014: years of increases is a minimum"
+  ],
+  "LUV": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "LVS": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "MA": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "MAA": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "MAR": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "MAS": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "MCD": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "MCK": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "MDT": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "META": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "MKC": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "MNST": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "MO": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "MOS": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "MSCI": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "Dividend history starts 2014: years of increases is a minimum"
+  ],
+  "NDAQ": [
+   "Dividend history starts 2012: years of increases is a minimum"
+  ],
+  "NEE": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "NKE": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "NVR": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "NWS": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "NWSA": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "O": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "ODFL": [
+   "Dividend history starts 2017: years of increases is a minimum"
+  ],
+  "OKTA": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "OMC": [
+   "Share count (273M) differs from NI/EPS (712M)"
+  ],
+  "ORLY": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "OTIS": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "Dividend history starts 2020: years of increases is a minimum"
+  ],
+  "PCAR": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "PCG": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "PEG": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "PEP": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "PG": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "PLD": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "PLTR": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "PM": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "Dividend history starts 2008: years of increases is a minimum"
+  ],
+  "PPG": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "PPL": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "PWR": [
+   "Dividend history starts 2018: years of increases is a minimum"
+  ],
+  "PYPL": [
+   "Dividend history starts 2025: years of increases is a minimum"
+  ],
+  "Q": [
+   "Dividend history starts 2025: years of increases is a minimum"
+  ],
+  "RDDT": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "REG": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "REGN": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Dividend history starts 2025: years of increases is a minimum"
+  ],
+  "RKT": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "RL": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "ROP": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "ROST": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "SBAC": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "Dividend history starts 2019: years of increases is a minimum"
+  ],
+  "SBUX": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "SHW": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "SJM": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "SKYD": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No revenue found for the trailing 12 months",
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "SO": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "SPG": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "SPGI": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "SRE": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "STE": [
+   "Dividend history starts 2005: years of increases is a minimum"
+  ],
+  "STZ": [
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "EPS estimated as net income / shares outstanding"
+  ],
+  "SWK": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "SWKS": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2014: years of increases is a minimum"
+  ],
+  "SYY": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "TDG": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "TGT": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "TKO": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Share count (189M) differs from NI/EPS (77M)"
+  ],
+  "TPL": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "TSCO": [
+   "Dividend history starts 2010: years of increases is a minimum"
+  ],
+  "TSLA": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "TSN": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "TXT": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "UHS": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "UPS": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "URI": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Dividend history starts 2023: years of increases is a minimum"
+  ],
+  "V": [
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "EPS estimated as net income / shares outstanding"
+  ],
+  "VICI": [
+   "Dividend history starts 2018: years of increases is a minimum"
+  ],
+  "VLTO": [
+   "Dividend history starts 2023: years of increases is a minimum"
+  ],
+  "VMRK": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No revenue found for the trailing 12 months"
+  ],
+  "VRSK": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "Dividend history starts 2019: years of increases is a minimum"
+  ],
+  "VRSN": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "VTRS": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "VYLR": [
+   "No annual report (10-K) yet; figures come from quarterly reports",
+   "No revenue found for the trailing 12 months",
+   "No diluted EPS found for the trailing 12 months"
+  ],
+  "WAT": [
+   "Share count (98M) differs from NI/EPS (41M)"
+  ],
+  "WDAY": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "WM": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "WMB": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents"
+  ],
+  "WMT": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "WRB": [
+   "Debt not found in standard tags (debt ratios and EV are blank)"
+  ],
+  "WYNN": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "XEL": [
+   "Dividend history starts 2002: years of increases is a minimum"
+  ],
+  "XYL": [
+   "Dividend history starts 2011: years of increases is a minimum"
+  ],
+  "XYZ": [
+   "Shares outstanding = sum of share classes on the cover page"
+  ],
+  "YUM": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)"
+  ],
+  "ZTS": [
+   "Dividend history starts 2013: years of increases is a minimum"
+  ]
+ }
+}
