@@ -375,6 +375,12 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
 
     sources = {}
     older = {}
+    # A company that uses its own (non-standard) revenue tag has no usable revenue line in the SEC data.
+    # Then: total revenues = total costs and expenses + pretax income.
+    no_revenue_tag = "financ" not in sector.lower() and not any(
+        r["val"] and D(r["end"]) >= all_ends[-1] - timedelta(days=3 * 365)
+        for tag in ITEMS["revenue"]["tags"]
+        for r in facts.get("us-gaap", {}).get(tag, {}).get("units", {}).get("USD", []))
 
     def values_at(mode, e):
         out = {}
@@ -408,6 +414,11 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
             out[item] = v
             if tag and item not in sources:
                 sources[item] = tag
+        if no_revenue_tag and not out.get("revenue"):
+            c, p = out.get("costs_total"), out.get("pretax_income")
+            out["revenue"] = c + p if c is not None and p is not None and c + p > 0 else None
+            if out["revenue"]:
+                sources["revenue"] = "CostsAndExpenses + pretax income (estimate)"
         _derive(out, sector)
         return out
 
@@ -437,6 +448,9 @@ def normalize(cf: dict, splits=(), sector: str = "") -> dict:
         else:
             m = q_ends_map[e]
             q_labels.append(f"{m['fp'] or 'Q'} FY{m['fy'] or e.year}")
+
+    if no_revenue_tag and ttm.get("revenue"):
+        flags.append("Revenue estimated as total costs + pretax income (no standard revenue tag)")
 
     # shares outstanding (cover page)
     so, so_date = _dei_shares(facts, splits)

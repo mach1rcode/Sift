@@ -253,8 +253,20 @@ def class_shares(cik: int) -> list[dict]:
     for f in recent_filings(cik)[:2]:
         inst = instance_facts(cik, f)
         if inst and inst.get("class_shares"):
-            return inst["class_shares"]
+            return drop_totals(inst["class_shares"])
     return []
+
+
+def drop_totals(rows: list[dict]) -> list[dict]:
+    """Remove rows that are a total of the other rows, so the classes are not counted two times.
+    Example: BlackRock lists common stock, exchangeable units and the "fully diluted" sum of both."""
+    if len(rows) < 3:
+        return rows
+    for i, r in enumerate(rows):
+        rest = rows[:i] + rows[i + 1:]
+        if r["val"] > 0 and abs(sum(x["val"] for x in rest) - r["val"]) <= 1e-6 * r["val"]:
+            return rest
+    return rows
 
 
 def parse_instance(xml: bytes, f: dict) -> dict:

@@ -26,8 +26,11 @@ ITEMS = {
         "ElectricUtilityRevenue",
         "RealEstateRevenueNet",
         "OperatingLeasesIncomeStatementLeaseRevenue",
+        "OperatingLeaseLeaseIncome",   # REITs that tag rent here and only fees as contract revenue (CPT)
         "HealthCareOrganizationRevenue",
     ]),
+    # Only used to estimate revenue when a company has no standard revenue tag (APA)
+    "costs_total": dict(kind="dur", label="Total costs and expenses", tags=["CostsAndExpenses"]),
     "cost_of_revenue": dict(kind="dur", label="Cost of revenue", tags=[
         "CostOfRevenue",
         "CostOfGoodsAndServicesSold",
