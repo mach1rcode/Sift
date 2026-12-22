@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))
 from normalize import normalize  # noqa: E402
-from metrics import compute, Dividends  # noqa: E402
+from metrics import Dividends, compute, fill_dividend_gaps  # noqa: E402
 
 
 def fact(start, end, val, accn, form, fy, fp, filed):
@@ -109,6 +109,31 @@ def test():
     # special dividend is skipped in the rate
     d = Dividends([["2025-01-10", 1], ["2025-04-10", 1], ["2025-07-10", 1], ["2025-08-01", 5], ["2025-10-10", 1]])
     assert len(d.reg) == 4
+    # the first year of payments: a quarterly dividend counts as quarterly from the start (PYPL)
+    d = Dividends([["2025-11-01", .14], ["2026-03-01", .14], ["2026-06-01", .14], ["2026-09-01", .14], ["2026-12-01", .14]])
+    assert abs(d.rate_at(date(2025, 12, 1)) - .56) < 1e-9 and abs(d.rate_at(date(2026, 12, 1)) - .56) < 1e-9
+    # a change from quarterly to monthly payments (UDR)
+    d = Dividends([["2025-10-01", .43], ["2026-01-01", .43], ["2026-04-01", .435]] + [[f"2026-{m:02d}-01", .145] for m in range(7, 13)])
+    assert abs(d.rate_at(date(2026, 12, 1)) - 1.74) < 1e-9
+    # dividends that the price source left out (ALLE), and a real suspension that must stay empty
+    raw = [["2024-06-01", .48], ["2024-09-01", .48], ["2024-12-01", .48], ["2025-03-01", .51], ["2025-06-01", .51],
+           ["2026-03-01", .55], ["2026-06-01", .55]]
+    ends = ["2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31"]
+    q = dict(ends=ends, items=dict(dividends_paid=[51e6, 51e6, None, 55e6], shares_diluted=[1e8] * 4))
+    full, added = fill_dividend_gaps(raw, q)
+    assert added == 2 and [a for x, a in full if "2025-07" < x < "2026-02"] == [.51, .51], full
+    q["items"]["dividends_paid"] = [51e6, 0, 0, 55e6]
+    assert fill_dividend_gaps(raw, q)[1] == 0
+    # revenue from costs + pretax income when the company has no standard revenue tag (APA)
+    cf2 = build()
+    g = cf2["facts"]["us-gaap"]
+    rev = g.pop("Revenues", None) or g.pop("RevenueFromContractWithCustomerExcludingAssessedTax")
+    g["CostsAndExpenses"] = {"units": {"USD": [dict(r_, val=r_["val"] * .8) for r_ in rev["units"]["USD"]]}}
+    g["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"] = {
+        "units": {"USD": [dict(r_, val=r_["val"] * .2) for r_ in rev["units"]["USD"]]}}
+    n2 = normalize(cf2, splits=[(date(2024, 6, 1), 2.0)])
+    assert abs(n2["ttm"]["items"]["revenue"] - t["revenue"]) < 1 and any("Revenue estimated" in f for f in n2["flags"])
+    assert not any("Revenue estimated" in f for f in n["flags"])
     # split detection from restated share counts (NVDA-style 10-for-1)
     from normalize import detect_splits
     rows = [dict(start="2023-01-30", end="2023-04-30", val=2.49e9, form="10-Q", filed="2023-05-26", accn="a"),

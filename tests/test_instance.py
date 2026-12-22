@@ -49,4 +49,10 @@ assert g["Assets"]["units"]["USD"][0] == dict(end="2026-09-30", val=190e9, accn=
 assert "NetIncomeLoss" not in g and "SomethingElseEntirely" not in g
 cs = sorted((c["member"], c["val"]) for c in cf["class_shares"])
 assert cs == [("CommonClassAMember", 540000.0), ("CommonClassBMember", 1.34e9)], cs
+# BlackRock lists the "fully diluted" sum of its two classes as a third row: do not count it
+rows = [dict(member="CommonStockMember", val=154423421.0), dict(member="FullyDilutedSharesMember", val=162030348.0),
+        dict(member="ExchangeableUnitsMember", val=7606927.0)]
+assert sum(x["val"] for x in sources.drop_totals(rows)) == 162030348
+abc = [dict(member=m, val=v) for m, v in (("A", 5.8e9), ("B", 0.85e9), ("C", 5.4e9))]
+assert sources.drop_totals(abc) == abc
 print("instance parser checks passed")

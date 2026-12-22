@@ -178,6 +178,17 @@ class Dividends:
         self.reg = reg
 
     def freq_at(self, t):
+        past = [d for d, _ in self.reg if d <= t]
+        gaps = [(b - a).days for a, b in zip(past[-4:], past[-4:][1:])]
+        if len(gaps) == 3 and max(gaps) <= 45:
+            return 12     # a change to monthly payments shows here before the 12-month count does
+        if past and (t - self.reg[0][0]).days < 330:
+            # the first year of payments: a 12-month count is too low, so use the spacing of the first payments
+            first = [d for d, _ in self.reg[:5]]
+            gaps = [(b - a).days for a, b in zip(first, first[1:])]
+            if len(gaps) >= 2:
+                g = median(gaps)
+                return 12 if g <= 45 else 4 if g <= 135 else 2 if g <= 270 else 1
         n = sum(1 for d, _ in self.reg if t - timedelta(days=365) < d <= t)
         # snap to a normal schedule; use 400-day window if the count is borderline
         if n == 0:
@@ -205,6 +216,44 @@ class Dividends:
 
     def last_date(self):
         return self.reg[-1][0] if self.reg else None
+
+
+def fill_dividend_gaps(divs, quarterly):
+    """Put back quarterly dividends that the price source left out.
+
+    A gap of two or three quarters is filled only if the company paid a steady quarterly dividend before and after,
+    did not cut it, and the filings show dividend payments in the gap. (In a real suspension the filings show no
+    payment.) Some filers have no separate Q4 value: one confirmed quarter is then enough. The amount is the old or the new rate, whichever is nearer to the filings.
+    Returns (dividends, number added)."""
+    pts = sorted((date.fromisoformat(d), a) for d, a in divs if a and a > 0)
+    ends = [date.fromisoformat(str(e)[:10]) for e in quarterly.get("ends") or []]
+    it = quarterly.get("items") or {}
+    paid, shares = it.get("dividends_paid") or [], it.get("shares_diluted") or []
+    declared = it.get("dps_declared") or []
+    add = []
+    for i in range(3, len(pts) - 1):
+        (d0, a0), (d1, a1) = pts[i], pts[i + 1]
+        missing = round((d1 - d0).days / 91.3) - 1
+        before = [(y[0] - x[0]).days for x, y in zip(pts[i - 3:i], pts[i - 2:i + 1])]
+        if missing not in (1, 2) or a1 < a0 or any(not 45 <= g <= 135 for g in before):
+            continue
+        step, new, seen, est = (d1 - d0) / (missing + 1), [], 0, a0
+        for k in range(1, missing + 1):
+            d = d0 + step * k
+            q = next((j for j, e in enumerate(ends) if e - timedelta(days=92) < d <= e), None)
+            p = paid[q] if q is not None and q < len(paid) else None
+            if p is not None and p <= 0:
+                break
+            if p:
+                seen += 1
+                if q < len(shares) and shares[q]:
+                    est = p / shares[q]
+            elif q is not None and q < len(declared) and declared[q] and declared[q] > 0:
+                seen, est = seen + 1, declared[q]
+            new.append((d, min((a0, a1), key=lambda a: abs(a - est))))
+        if len(new) == missing and seen:
+            add += new
+    return [[d.isoformat(), a] for d, a in sorted(pts + add)], len(add)
 
 
 def _years_ago(t, n):
@@ -348,6 +397,11 @@ def compute(info: dict, norm: dict, px: dict | None, today: date, overrides: dic
     out["piotroski"] = piotroski(A)
 
     # ---- dividends
+    if px and px.get("dividends"):
+        filled, n_add = fill_dividend_gaps(px["dividends"], norm.get("quarterly") or {})
+        if n_add:
+            px = dict(px, dividends=filled)
+            flags.append(f"{n_add} dividend(s) missing from the price source were filled in from the filings")
     dv = Dividends(px.get("dividends", []) if px else [])
     last = dv.last_date()
     if price and dv.all:

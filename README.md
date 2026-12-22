@@ -40,6 +40,9 @@ Companies use different XBRL tags for the same line. `pipeline/config.py` maps e
 - **Missing filings:** the SEC summary data ("company facts") leaves out some recent filings. This occurs for many utilities and REITs. The job compares it with each company's filing list and reads any missing 10-K or 10-Q directly from its XBRL document.
 - **Scale errors:** some filers tag a value in thousands or millions by mistake. The pipeline corrects values that are 1,000 or 1,000,000 times too small.
 - **Debt:** if a company uses none of the standard debt tags, the pipeline tries other tags (senior notes, unsecured debt, lines of credit). If it finds no debt tag, no debt maturities and almost no interest cost, the company is shown as debt-free. Otherwise debt is shown as unknown, not zero.
+- **Rent:** REITs that tag rent as lease income and only fees as contract revenue (CPT) use the lease income line.
+- **No revenue tag:** if a company uses its own tag for revenue (APA), revenue = total costs + pretax income. The company page marks it as an estimate.
+- **Share classes:** if a filing also lists the total of its share classes (BlackRock), the total is not counted a second time.
 - **Banks:** revenue = net interest income + noninterest income. EV, ROIC, current ratio and Altman Z are not calculated for the Financials sector.
 - **ROIC** = after-tax EBIT / average (debt + equity). Gross margin is not shown for utilities and REITs, because their cost lines are partial.
 - **Derived lines:** gross profit, EBIT, EBITDA, free cash flow, total debt and net debt.
@@ -59,6 +62,8 @@ Each company page shows the XBRL tag used for each line and links to the source 
 | Returns | Total return 1y, 3y, 5y, distance from the 52-week high |
 
 PEG uses the historical EPS growth rate from the filings. It does not use analyst estimates.
+
+The price source sometimes leaves out dividends. The job puts back one or two missing quarterly dividends when the filings show that the company paid them. The company page then shows a note.
 
 Dividend growth uses the annual dividend rate (latest regular dividend × payments per year). Special dividends are not included. "Years of increases" counts consecutive years in which the rate went up.
 
