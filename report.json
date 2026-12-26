@@ -1,0 +1,1777 @@
+{
+ "built": "2026-12-26T02:36Z",
+ "companies": 503,
+ "errors": [],
+ "coverage": {
+  "price": 0,
+  "market_cap": 0,
+  "ev": 0,
+  "pe": 0,
+  "pe_avg_5y": 0,
+  "pe_vs_avg": 0,
+  "peg_5y": 0,
+  "peg_3y": 0,
+  "ps": 0,
+  "pb": 0,
+  "p_fcf": 0,
+  "ev_ebitda": 0,
+  "ev_sales": 0,
+  "earnings_yield": 0,
+  "fcf_yield": 0,
+  "rev_growth": 495,
+  "rev_cagr_3y": 484,
+  "rev_cagr_5y": 475,
+  "eps_growth": 446,
+  "eps_cagr_3y": 410,
+  "eps_cagr_5y": 380,
+  "fcf_cagr_5y": 380,
+  "bvps_cagr_5y": 420,
+  "share_change_5y": 457,
+  "gross_margin": 295,
+  "op_margin": 428,
+  "net_margin": 499,
+  "fcf_margin": 471,
+  "roe": 465,
+  "roa": 499,
+  "roic": 400,
+  "roic_avg_5y": 398,
+  "current_ratio": 398,
+  "quick_ratio": 398,
+  "debt_equity": 451,
+  "net_debt_ebitda": 385,
+  "interest_coverage": 329,
+  "altman_z": 0,
+  "piotroski": 485,
+  "div_yield": 0,
+  "fwd_yield": 0,
+  "payout_ratio": 0,
+  "fcf_payout": 335,
+  "dgr_1y": 0,
+  "dgr_3y": 0,
+  "dgr_5y": 0,
+  "dgr_10y": 0,
+  "div_streak": 0,
+  "shareholder_yield": 0,
+  "eps": 499,
+  "dps": 301,
+  "fcf_ps": 471,
+  "bvps": 503,
+  "ret_1y": 0,
+  "ret_3y": 0,
+  "ret_5y": 0,
+  "off_high": 0
+ },
+ "downloads": {
+  "sec_ok": 501,
+  "sec_fail": 0,
+  "px_yahoo": 0,
+  "px_proxy": 0,
+  "px_fail": 503,
+  "px_proxy_errors": {
+   "500": 503
+  },
+  "px_missing": 0
+ },
+ "flagged": {
+  "A": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AAPL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ABBV": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ABNB": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ABT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ACGL": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ACN": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ADBE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ADI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ADM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ADP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ADSK": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AEE": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AEP": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AFL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AIG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AIZ": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AJG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AKAM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ALB": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ALGN": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ALL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ALLE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AMAT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AMCR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AMD": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AME": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AMGN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AMP": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AMT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AMZN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ANET": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AON": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AOS": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "APA": [
+   "Revenue estimated as total costs + pretax income (no standard revenue tag)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "APD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "APH": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "APO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "APP": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "APTV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ARES": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "EPS estimated as net income / shares outstanding",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ATO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AVGO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AVY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AWK": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AXON": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AXP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "AZO": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BA": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BAC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BALL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BAX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BBY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BDX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BEN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BF.B": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BIIB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BKNG": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BKR": [
+   "No diluted EPS found for the trailing 12 months",
+   "EPS estimated as net income / shares outstanding",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BLK": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BMY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BNY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BRK.B": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page (converted to the listed class)",
+   "EPS estimated as net income / shares outstanding",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BRO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BSX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "BXP": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "C": [
+   "3 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CAH": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CARR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CASY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CAT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CBOE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CBRE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CCI": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CCL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CDNS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CDW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CEG": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CF": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CFG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CHD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CHRW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CHTR": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CIEN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CINF": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CLX": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CMCSA": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CME": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CMG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CMI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CMS": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CNC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CNP": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "COF": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "COHR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "COIN": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "COO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "COP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "COR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "COST": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CPAY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CPRT": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CPT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CRH": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CRL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CRM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CRWD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CSCO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CSGP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CSX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CTAS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CTSH": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CVNA": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CVS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "CVX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "D": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DAL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DASH": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DDOG": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DECK": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DELL": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DGX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DHI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DHR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DIS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DLR": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DLTR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DOC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DOV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DOW": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DPZ": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DRI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DTE": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DUK": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DVA": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DVN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "DXCM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EBAY": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ECHO": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ECL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ED": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EFX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EIX": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EL": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ELV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EME": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EMR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EOG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EQIX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EQT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ERIE": [
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "EPS estimated as net income / shares outstanding",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ES": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ESS": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ETN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ETR": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EVRG": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EXC": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EXE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EXPD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EXPE": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "EXR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "F": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FANG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FAST": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FCX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FDS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FDX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FDXF": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FE": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FERG": [
+   "No revenue found for the trailing 12 months",
+   "No diluted EPS found for the trailing 12 months",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FFIV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FICO": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FIS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FISV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FITB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FIX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FLEX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FOX": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FOXA": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FRT": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FSLR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FTNT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "FTV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GDDY": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GEHC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GEN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GEV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GILD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GIS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GLW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GNRC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GOOG": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GOOGL": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GPC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GPN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GRMN": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "GWW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HAL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HAS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HBAN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HCA": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HIG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HII": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HLT": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HON": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HONA": [
+   "No annual report (10-K) yet; figures come from quarterly reports",
+   "No revenue found for the trailing 12 months",
+   "No diluted EPS found for the trailing 12 months",
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HOOD": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HPE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HPQ": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HRL": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HSIC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HST": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HSY": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "EPS estimated as net income / shares outstanding",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HUBB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HUM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "HWM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IBKR": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IBM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ICE": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IDXX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IEX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IFF": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ILMN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "INCY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "INTC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "INTU": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "INVH": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IQV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IRM": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ISRG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IT": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ITW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "IVZ": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "J": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "JBHT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "JBL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "JCI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "JKHY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "JNJ": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "JPM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KDP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KEY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KEYS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KHC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KIM": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KKR": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No diluted EPS found for the trailing 12 months",
+   "EPS estimated as net income / shares outstanding",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KLAC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KMB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KMI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "KR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "L": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LDOS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LEN": [
+   "Latest quarter lacks some balance-sheet lines; used earlier values for: Total assets",
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LH": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LHX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LII": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LIN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LITE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LLY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LMT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LNG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LNT": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LOW": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LRCX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LULU": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LUV": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LVS": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LYB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "LYV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MA": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MAA": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MAR": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MAS": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MCD": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MCHP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MCK": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MCO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MDLZ": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MDT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MET": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "META": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MGM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MKC": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MLM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MMM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MNST": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MO": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MPC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MPWR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MRK": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MRNA": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MRSH": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MRVL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MSCI": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MSFT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MSI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MTB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MTD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "MU": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NCLH": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NDAQ": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NDSN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NEE": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NEM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NFLX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NKE": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NOC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NOW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NRG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NSC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NTAP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NTRS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NUE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NVDA": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NVR": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NWS": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NWSA": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "NXPI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "O": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ODFL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "OKE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "OKTA": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "OMC": [
+   "Share count (273M) differs from NI/EPS (712M)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ON": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ORCL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ORLY": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "OTIS": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "OXY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "P": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PANW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PAYX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PCAR": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PCG": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PEG": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PEP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PFE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PFG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PGR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PH": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PHM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PKG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PLD": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PLTR": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PM": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PNC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PNR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PNW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PODD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PPG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PPL": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PRU": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PSA": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PSX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PTC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PWR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "PYPL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "Q": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "QCOM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "RCL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "RDDT": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "REG": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "REGN": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "RF": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "RJF": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "RKT": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "RL": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "RMD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ROIV": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ROK": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ROL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ROP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ROST": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "RSG": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "RTX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "RVTY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SBAC": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SBUX": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SCHW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SHW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SJM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SKYD": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No revenue found for the trailing 12 months",
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SLB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SMCI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SNA": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SNDK": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SNPS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SO": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SOLV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SPG": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SPGI": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SRE": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "STE": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "STLD": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "STT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "STX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "STZ": [
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "EPS estimated as net income / shares outstanding",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SWK": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SWKS": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SYF": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SYK": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "SYY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "T": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TDG": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TDY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TEL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TER": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TFC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TGT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TJX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TKO": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "Share count (189M) differs from NI/EPS (77M)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TMO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TMUS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TPL": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TPR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TRGP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TRMB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TROW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TRV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TSCO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TSLA": [
+   "2 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TSN": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TTWO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TWLO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TXN": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TXT": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "TYL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "UAL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "UBER": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "UDR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "UHS": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ULTA": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "UNH": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "UNP": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "UPS": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "URI": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "USB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "V": [
+   "No diluted EPS found for the trailing 12 months",
+   "Shares outstanding = sum of share classes on the cover page",
+   "EPS estimated as net income / shares outstanding",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VEEV": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VICI": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VLO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VLTO": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VMC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VMRK": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VRSK": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VRSN": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VRT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VRTX": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VST": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VTR": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VTRS": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VYLR": [
+   "No annual report (10-K) yet; figures come from quarterly reports",
+   "No revenue found for the trailing 12 months",
+   "No diluted EPS found for the trailing 12 months",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "VZ": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WAB": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WAT": [
+   "Share count (98M) differs from NI/EPS (41M)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WDAY": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WDC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WEC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WELL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WFC": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WMB": [
+   "1 filing(s) missing from SEC summary data were read from their XBRL documents",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WMT": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WRB": [
+   "Debt not found in standard tags (debt ratios and EV are blank)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WSM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WST": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WTW": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WY": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "WYNN": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "XEL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "XOM": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "XYL": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "XYZ": [
+   "Shares outstanding = sum of share classes on the cover page",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "YUM": [
+   "Negative shareholders' equity (P/B, ROE and Debt/Equity not shown)",
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ZBH": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ZBRA": [
+   "No price data (valuation and dividend metrics are blank)"
+  ],
+  "ZTS": [
+   "No price data (valuation and dividend metrics are blank)"
+  ]
+ }
+}
